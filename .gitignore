@@ -1,0 +1,46 @@
+# Build results
+bin/
+obj/
+*.dll
+*.exe
+*.pdb
+
+# IDE
+.vs/
+.vscode/
+*.user
+*.sln.docstates
+.idea/
+*.swp
+*.swo
+*~
+
+# User secrets
+secrets.json
+user-secrets.json
+
+# Database
+*.db
+*.db-shm
+*.db-wal
+
+# Uploads
+wwwroot/uploads/
+
+# Environment
+.env
+.env.local
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Project files
+.claude/
+CLAUDE.md
+claude-code-prompt.md
+PROMPT.md
+
+# Misc
+*.log
+.vscode/settings.json
