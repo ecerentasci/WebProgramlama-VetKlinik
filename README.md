@@ -34,3 +34,25 @@ Services/ - İş kuralları
 Views/ - HTML
 Areas/Admin/ - Admin paneli
 wwwroot/ - CSS, JS
+
+Veritabanı Modeli
+
+Klinik (Ad, Adres, Telefon, Email, Aktif)
+└─ KlinikCalismaSaati (Gun, Acilis, Kapanis, Kapali)
+└─ Hizmet (Ad, Sure, Ucret, Aktif)
+└─ Veteriner (Ad, Soyad, Unvan, Telefon, Biyografi)
+   └─ AppUser (1-1 ilişki)
+   └─ VeterinerUzmanlik (many-to-many: UzmanlikAlani)
+   └─ VeterinerHizmet (many-to-many: Hizmet)
+   └─ VeterinerMusaitlik (Gun, BaslangicSaati, BitisSaati)
+   └─ Randevu
+   └─ MuayeneNotu
+
+AppUser
+└─ EvcilHayvan (Ad, Tur, Irk, DogumTarihi, Kilo, Cinsiyet, FotografYolu)
+   └─ AsiKaydi (AsiAdi, YapildigiTarih, SonrakiDozTarihi, Not)
+   └─ Randevu (BaslangicZamani, BitisZamani, Ucret, Durum, RedNedeni)
+      └─ MuayeneNotu (Tesisler, Bulguveya, Tedavi, Reçete, KiloOlcumu)
+
+McpErisimAnahtari
+└─ AppUser (Yetkilendirme için)

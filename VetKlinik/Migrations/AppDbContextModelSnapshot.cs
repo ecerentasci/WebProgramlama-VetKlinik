@@ -222,6 +222,404 @@ namespace VetKlinik.Migrations
                     b.ToTable("AspNetUsers", (string)null);
                 });
 
+            modelBuilder.Entity("VetKlinik.Models.Entities.AsiKaydi", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("AsiAdi")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Not")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("SonrakiDozTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("YapildigiTarih")
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EvcilHayvanId");
+
+                    b.ToTable("AsiKayitlari");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.EvcilHayvan", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Cinsiyet")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("DogumTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("FotografYolu")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Irk")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("Kilo")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SahipId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tur")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("SahipId");
+
+                    b.ToTable("EvcilHayvanlar");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Hizmet", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Aciklama")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("SureDakika")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<decimal>("Ucret")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.ToTable("Hizmetler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Klinik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Adres")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("Aktif")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Email")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telefon")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("Klinikler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.KlinikCalismaSaati", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("AciliseSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<bool>("Kapali")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("KapanisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.ToTable("KlinikCalismaSaatleri");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.McpErisimAnahtari", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Hash")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<bool>("IptalEdildi")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime?>("SonKullanilmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("McpErisimAnahtarlari");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.MuayeneNotu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Bulguveya")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal?>("KiloOlcumu")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("RandevuId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("ReçeteVeÖneri")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tedavi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Tesisler")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinererId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("RandevuId")
+                        .IsUnique();
+
+                    b.HasIndex("VeterinererId");
+
+                    b.ToTable("MuayeneNotlari");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Randevu", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("BaslangicZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<DateTime>("BitisZamani")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Durum")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("EvcilHayvanId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("RedNedeni")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("SahipNotu")
+                        .HasColumnType("TEXT");
+
+                    b.Property<decimal>("Ucret")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("VeterinererId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("EvcilHayvanId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.HasIndex("VeterinererId", "BaslangicZamani");
+
+                    b.ToTable("Randevular");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.UzmanlikAlani", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.ToTable("UzmanlikAlanlari");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Veteriner", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Ad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Biyografi")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("KlinikId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<string>("Soyad")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Telefon")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("Unvan")
+                        .HasColumnType("TEXT");
+
+                    b.Property<string>("UserId")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("KlinikId");
+
+                    b.HasIndex("UserId");
+
+                    b.ToTable("Veterinerler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.VeterinerHizmet", b =>
+                {
+                    b.Property<int>("VeterinererId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("HizmetId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VeterinererId", "HizmetId");
+
+                    b.HasIndex("HizmetId");
+
+                    b.ToTable("VeterinerHizmetler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.VeterinerMusaitlik", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("INTEGER");
+
+                    b.Property<TimeOnly>("BaslangicSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<TimeOnly>("BitisSaati")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int>("Gun")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("VeterinererId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("VeterinererId", "Gun");
+
+                    b.ToTable("VeterinerMusaitliklar");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.VeterinerUzmanlik", b =>
+                {
+                    b.Property<int>("VeterinererId")
+                        .HasColumnType("INTEGER");
+
+                    b.Property<int>("UzmanlikAlaniId")
+                        .HasColumnType("INTEGER");
+
+                    b.HasKey("VeterinererId", "UzmanlikAlaniId");
+
+                    b.HasIndex("UzmanlikAlaniId");
+
+                    b.ToTable("VeterinerUzmanliklar");
+                });
+
             modelBuilder.Entity("Microsoft.AspNetCore.Identity.IdentityRoleClaim<string>", b =>
                 {
                     b.HasOne("Microsoft.AspNetCore.Identity.IdentityRole", null)
@@ -271,6 +669,221 @@ namespace VetKlinik.Migrations
                         .HasForeignKey("UserId")
                         .OnDelete(DeleteBehavior.Cascade)
                         .IsRequired();
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.AsiKaydi", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.EvcilHayvan", "EvcilHayvan")
+                        .WithMany("AsiKayitlari")
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.EvcilHayvan", b =>
+                {
+                    b.HasOne("VetKlinik.Data.AppUser", "Sahip")
+                        .WithMany()
+                        .HasForeignKey("SahipId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Sahip");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Hizmet", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.Klinik", "Klinik")
+                        .WithMany("Hizmetler")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.KlinikCalismaSaati", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.Klinik", "Klinik")
+                        .WithMany("CalismaSaatleri")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.McpErisimAnahtari", b =>
+                {
+                    b.HasOne("VetKlinik.Data.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.MuayeneNotu", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.Randevu", "Randevu")
+                        .WithOne("MuayeneNotu")
+                        .HasForeignKey("VetKlinik.Models.Entities.MuayeneNotu", "RandevuId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany("MuayeneNotlari")
+                        .HasForeignKey("VeterinererId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Randevu");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Randevu", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.EvcilHayvan", "EvcilHayvan")
+                        .WithMany("Randevular")
+                        .HasForeignKey("EvcilHayvanId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Models.Entities.Hizmet", "Hizmet")
+                        .WithMany("Randevular")
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany("Randevular")
+                        .HasForeignKey("VeterinererId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("EvcilHayvan");
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Veteriner", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.Klinik", "Klinik")
+                        .WithMany("Veterinerler")
+                        .HasForeignKey("KlinikId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Data.AppUser", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
+
+                    b.Navigation("Klinik");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.VeterinerHizmet", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.Hizmet", "Hizmet")
+                        .WithMany("VeterinerHizmetler")
+                        .HasForeignKey("HizmetId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany("Hizmetler")
+                        .HasForeignKey("VeterinererId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Hizmet");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.VeterinerMusaitlik", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany("Musaitliklar")
+                        .HasForeignKey("VeterinererId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.VeterinerUzmanlik", b =>
+                {
+                    b.HasOne("VetKlinik.Models.Entities.UzmanlikAlani", "UzmanlikAlani")
+                        .WithMany("VeterinerUzmanliklar")
+                        .HasForeignKey("UzmanlikAlaniId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("VetKlinik.Models.Entities.Veteriner", "Veteriner")
+                        .WithMany("Uzmanliklar")
+                        .HasForeignKey("VeterinererId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.Navigation("UzmanlikAlani");
+
+                    b.Navigation("Veteriner");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.EvcilHayvan", b =>
+                {
+                    b.Navigation("AsiKayitlari");
+
+                    b.Navigation("Randevular");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Hizmet", b =>
+                {
+                    b.Navigation("Randevular");
+
+                    b.Navigation("VeterinerHizmetler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Klinik", b =>
+                {
+                    b.Navigation("CalismaSaatleri");
+
+                    b.Navigation("Hizmetler");
+
+                    b.Navigation("Veterinerler");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Randevu", b =>
+                {
+                    b.Navigation("MuayeneNotu");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.UzmanlikAlani", b =>
+                {
+                    b.Navigation("VeterinerUzmanliklar");
+                });
+
+            modelBuilder.Entity("VetKlinik.Models.Entities.Veteriner", b =>
+                {
+                    b.Navigation("Hizmetler");
+
+                    b.Navigation("MuayeneNotlari");
+
+                    b.Navigation("Musaitliklar");
+
+                    b.Navigation("Randevular");
+
+                    b.Navigation("Uzmanliklar");
                 });
 #pragma warning restore 612, 618
         }
