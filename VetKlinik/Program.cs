@@ -11,7 +11,7 @@ builder.Services.AddDbContext<AppDbContext>(options =>
     options.UseSqlite(connectionString));
 
 // Identity
-builder.Services.AddDefaultIdentity<AppUser>(options =>
+builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 {
     options.Password.RequiredLength = 3;
     options.Password.RequireNonAlphanumeric = false;
@@ -19,8 +19,14 @@ builder.Services.AddDefaultIdentity<AppUser>(options =>
     options.Password.RequireLowercase = false;
     options.Password.RequireDigit = false;
 })
-    .AddRoles<IdentityRole>()
-    .AddEntityFrameworkStores<AppDbContext>();
+    .AddEntityFrameworkStores<AppDbContext>()
+    .AddDefaultTokenProviders();
+
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.LoginPath = "/Account/Giris";
+    options.AccessDeniedPath = "/Account/Erişim-Reddedildi";
+});
 
 // MVC + Swagger
 builder.Services.AddControllersWithViews();
