@@ -1,0 +1,35 @@
+@model UzmanlikAlani
+
+@{
+    ViewData["Title"] = "Yeni Uzmanlık Alanı Ekle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <h2>Yeni Uzmanlık Alanı Ekle</h2>
+
+            <form asp-action="Ekle" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Ad" class="form-label"></label>
+                    <input asp-for="Ad" class="form-control" placeholder="Küçük Hayvan, Cerrahi vb." />
+                    <span asp-validation-for="Ad" class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

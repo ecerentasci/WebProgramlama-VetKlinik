@@ -1,0 +1,39 @@
+@model IEnumerable<Hizmet>
+
+@{
+    ViewData["Title"] = "Hizmet Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Hizmet Yönetimi</h1>
+
+    <a href="@Url.Action("Ekle")" class="btn btn-primary mb-3">Yeni Hizmet Ekle</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Süre (dk)</th>
+                <th>Ücret</th>
+                <th>Aktif</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var hizmet in Model)
+            {
+                <tr>
+                    <td>@hizmet.Ad</td>
+                    <td>@hizmet.SureDakika</td>
+                    <td>₺@hizmet.Ucret</td>
+                    <td>@(hizmet.Aktif ? "Evet" : "Hayır")</td>
+                    <td>
+                        <a href="@Url.Action("Duzenle", new { hizmet.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Sil", new { hizmet.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

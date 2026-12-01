@@ -1,0 +1,68 @@
+@model KlinikCalismaSaati
+
+@{
+    ViewData["Title"] = "Çalışma Saati Ekle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <h2>@ViewBag.Klinik.Ad - Çalışma Saati Ekle</h2>
+
+            <form asp-action="Ekle" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <input type="hidden" name="klinikId" value="@ViewBag.KlinikId" />
+
+                <div class="mb-3">
+                    <label asp-for="Gun" class="form-label"></label>
+                    <select asp-for="Gun" class="form-control">
+                        <option value="">-- Gün Seçiniz --</option>
+                        <option value="@DayOfWeek.Monday">Pazartesi</option>
+                        <option value="@DayOfWeek.Tuesday">Salı</option>
+                        <option value="@DayOfWeek.Wednesday">Çarşamba</option>
+                        <option value="@DayOfWeek.Thursday">Perşembe</option>
+                        <option value="@DayOfWeek.Friday">Cuma</option>
+                        <option value="@DayOfWeek.Saturday">Cumartesi</option>
+                        <option value="@DayOfWeek.Sunday">Pazar</option>
+                    </select>
+                    <span asp-validation-for="Gun" class="text-danger"></span>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="AciliseSaati" class="form-label"></label>
+                            <input asp-for="AciliseSaati" type="time" class="form-control" />
+                            <span asp-validation-for="AciliseSaati" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="KapanisSaati" class="form-label"></label>
+                            <input asp-for="KapanisSaati" type="time" class="form-control" />
+                            <span asp-validation-for="KapanisSaati" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3 form-check">
+                    <input asp-for="Kapali" class="form-check-input" />
+                    <label asp-for="Kapali" class="form-check-label"></label>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a href="@Url.Action("Index", new { klinikId = ViewBag.KlinikId })" class="btn btn-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+}

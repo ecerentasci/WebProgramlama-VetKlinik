@@ -1,0 +1,33 @@
+@model IEnumerable<UzmanlikAlani>
+
+@{
+    ViewData["Title"] = "Uzmanlık Alanı Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Uzmanlık Alanı Yönetimi</h1>
+
+    <a href="@Url.Action("Ekle")" class="btn btn-primary mb-3">Yeni Uzmanlık Alanı Ekle</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var uzmanlikAlani in Model)
+            {
+                <tr>
+                    <td>@uzmanlikAlani.Ad</td>
+                    <td>
+                        <a href="@Url.Action("Duzenle", new { uzmanlikAlani.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Sil", new { uzmanlikAlani.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

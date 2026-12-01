@@ -1,4 +1,5 @@
 using VetKlinik.Data;
+using VetKlinik.Services;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 
@@ -32,6 +33,11 @@ builder.Services.ConfigureApplicationCookie(options =>
 builder.Services.AddControllersWithViews();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
+
+// Services
+builder.Services.AddScoped<IKlinikService, KlinikService>();
+builder.Services.AddScoped<IHizmetService, HizmetService>();
+builder.Services.AddScoped<IUzmanlikAlaniService, UzmanlikAlaniService>();
 
 // HttpContextAccessor
 builder.Services.AddHttpContextAccessor();

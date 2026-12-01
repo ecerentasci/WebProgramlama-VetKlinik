@@ -1,0 +1,67 @@
+@model IEnumerable<KlinikCalismaSaati>
+
+@{
+    ViewData["Title"] = "Çalışma Saatleri";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">@ViewBag.Klinik.Ad - Çalışma Saatleri</h1>
+
+    <a href="@Url.Action("Ekle", new { klinikId = ViewBag.Klinik.Id })" class="btn btn-primary mb-3">Yeni Çalışma Saati Ekle</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Açılış</th>
+                <th>Kapanış</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var slot in Model)
+            {
+                <tr>
+                    <td>@GetGunAdi(slot.Gun)</td>
+                    <td>@slot.AciliseSaati.ToString("HH:mm")</td>
+                    <td>@slot.KapanisSaati.ToString("HH:mm")</td>
+                    <td>
+                        @if (slot.Kapali)
+                        {
+                            <span class="badge bg-danger">Kapalı</span>
+                        }
+                        else
+                        {
+                            <span class="badge bg-success">Açık</span>
+                        }
+                    </td>
+                    <td>
+                        <a href="@Url.Action("Duzenle", new { slot.Id, klinikId = ViewBag.Klinik.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Sil", new { slot.Id, klinikId = ViewBag.Klinik.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a href="@Url.Action("Index", "Klinik")" class="btn btn-secondary mt-3">Geri Dön</a>
+</div>
+
+@functions {
+    private string GetGunAdi(DayOfWeek gun)
+    {
+        return gun switch
+        {
+            DayOfWeek.Monday => "Pazartesi",
+            DayOfWeek.Tuesday => "Salı",
+            DayOfWeek.Wednesday => "Çarşamba",
+            DayOfWeek.Thursday => "Perşembe",
+            DayOfWeek.Friday => "Cuma",
+            DayOfWeek.Saturday => "Cumartesi",
+            DayOfWeek.Sunday => "Pazar",
+            _ => gun.ToString()
+        };
+    }
+}

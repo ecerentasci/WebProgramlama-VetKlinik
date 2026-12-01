@@ -1,0 +1,42 @@
+@model IEnumerable<Klinik>
+
+@{
+    ViewData["Title"] = "Klinik Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Klinik Yönetimi</h1>
+
+    <a href="@Url.Action("Ekle")" class="btn btn-primary mb-3">Yeni Klinik Ekle</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ad</th>
+                <th>Adres</th>
+                <th>Telefon</th>
+                <th>E-posta</th>
+                <th>Durum</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var klinik in Model)
+            {
+                <tr>
+                    <td>@klinik.Ad</td>
+                    <td>@klinik.Adres</td>
+                    <td>@klinik.Telefon</td>
+                    <td>@klinik.Email</td>
+                    <td>@(klinik.Aktif ? "Aktif" : "Pasif")</td>
+                    <td>
+                        <a href="@Url.Action("Duzenle", new { klinik.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Index", "KlinikCalismaSaati", new { klinikId = klinik.Id })" class="btn btn-sm btn-info">Çalışma Saatleri</a>
+                        <a href="@Url.Action("Sil", new { klinik.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>
