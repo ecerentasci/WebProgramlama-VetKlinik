@@ -1,0 +1,142 @@
+@model Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Düzenle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-8">
+            <h2>Veteriner Düzenle</h2>
+
+            <form asp-action="Duzenle" method="post">
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+                <input type="hidden" asp-for="Id" />
+                <input type="hidden" asp-for="UserId" />
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Ad" class="form-label"></label>
+                            <input asp-for="Ad" class="form-control" />
+                            <span asp-validation-for="Ad" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Soyad" class="form-label"></label>
+                            <input asp-for="Soyad" class="form-control" />
+                            <span asp-validation-for="Soyad" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="KlinikId" class="form-label"></label>
+                            <select asp-for="KlinikId" class="form-control" asp-items="@(new SelectList(ViewBag.Klinikler, "Id", "Ad"))">
+                                <option value="">-- Klinik Seçiniz --</option>
+                            </select>
+                            <span asp-validation-for="KlinikId" class="text-danger"></span>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label asp-for="Unvan" class="form-label"></label>
+                            <input asp-for="Unvan" class="form-control" />
+                            <span asp-validation-for="Unvan" class="text-danger"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Telefon" class="form-label"></label>
+                    <input asp-for="Telefon" class="form-control" />
+                    <span asp-validation-for="Telefon" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Biyografi" class="form-label"></label>
+                    <textarea asp-for="Biyografi" class="form-control" rows="3"></textarea>
+                    <span asp-validation-for="Biyografi" class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Uzmanlık Alanları</label>
+                    <div class="border p-3" style="max-height: 200px; overflow-y: auto;">
+                        @foreach (var uzmanlik in ViewBag.Uzmanliklar)
+                        {
+                            var isSelected = ViewBag.SeciliUzmanliklar.Contains(uzmanlik.Id);
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input uzmanlik-checkbox"
+                                       value="@uzmanlik.Id" id="uzmanlik_@uzmanlik.Id"
+                                       @(isSelected ? "checked" : "") />
+                                <label class="form-check-label" for="uzmanlik_@uzmanlik.Id">
+                                    @uzmanlik.Ad
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <input type="hidden" name="Uzmanliklar" id="Uzmanliklar" />
+                </div>
+
+                <div class="mb-3">
+                    <label class="form-label">Vereceği Hizmetler</label>
+                    <div class="border p-3" style="max-height: 200px; overflow-y: auto;">
+                        @foreach (var hizmet in ViewBag.Hizmetler)
+                        {
+                            var isSelected = ViewBag.SeciliHizmetler.Contains(hizmet.Id);
+                            <div class="form-check">
+                                <input type="checkbox" class="form-check-input hizmet-checkbox"
+                                       value="@hizmet.Id" id="hizmet_@hizmet.Id"
+                                       @(isSelected ? "checked" : "") />
+                                <label class="form-check-label" for="hizmet_@hizmet.Id">
+                                    @hizmet.Ad (@hizmet.SureDakika dk, ₺@hizmet.Ucret)
+                                </label>
+                            </div>
+                        }
+                    </div>
+                    <input type="hidden" name="Hizmetler" id="Hizmetler" />
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">Kaydet</button>
+                    <a href="@Url.Action("Index")" class="btn btn-secondary">İptal</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    @{
+        await Html.RenderPartialAsync("_ValidationScriptsPartial");
+    }
+    <script>
+        document.querySelectorAll('.uzmanlik-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateUzmanliklar);
+        });
+        document.querySelectorAll('.hizmet-checkbox').forEach(cb => {
+            cb.addEventListener('change', updateHizmetler);
+        });
+
+        // Initial update
+        updateUzmanliklar();
+        updateHizmetler();
+
+        function updateUzmanliklar() {
+            const checked = Array.from(document.querySelectorAll('.uzmanlik-checkbox:checked'))
+                .map(cb => cb.value);
+            document.getElementById('Uzmanliklar').value = checked.join(',');
+        }
+
+        function updateHizmetler() {
+            const checked = Array.from(document.querySelectorAll('.hizmet-checkbox:checked'))
+                .map(cb => cb.value);
+            document.getElementById('Hizmetler').value = checked.join(',');
+        }
+    </script>
+}

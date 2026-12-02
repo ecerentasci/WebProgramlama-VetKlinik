@@ -1,0 +1,33 @@
+@model Veteriner
+
+@{
+    ViewData["Title"] = "Veteriner Sil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <h3 class="text-danger">Silme Onayı</h3>
+
+            <div class="alert alert-warning">
+                <strong>Dr. @Model.Ad @Model.Soyad</strong>'ı silmek istediğinizden emin misiniz?
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <p><strong>Ad Soyadı:</strong> @Model.Ad @Model.Soyad</p>
+                    <p><strong>Unvan:</strong> @Model.Unvan</p>
+                    <p><strong>Klinik:</strong> @Model.Klinik.Ad</p>
+                    <p><strong>Telefon:</strong> @Model.Telefon</p>
+                </div>
+            </div>
+
+            <form asp-action="Sil" method="post" class="d-inline">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <button type="submit" class="btn btn-danger">Sil</button>
+            </form>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">İptal</a>
+        </div>
+    </div>
+</div>

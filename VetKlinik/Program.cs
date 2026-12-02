@@ -38,6 +38,8 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddScoped<IKlinikService, KlinikService>();
 builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IUzmanlikAlaniService, UzmanlikAlaniService>();
+builder.Services.AddScoped<IVeterinerService, VeterinerService>();
+builder.Services.AddScoped<IVeterinerMusaitlikService, VeterinerMusaitlikService>();
 
 // HttpContextAccessor
 builder.Services.AddHttpContextAccessor();

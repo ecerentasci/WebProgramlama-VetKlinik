@@ -1,0 +1,50 @@
+@model VeterinerMusaitlik
+
+@{
+    ViewData["Title"] = "Müsaitlik Sil";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <div class="row">
+        <div class="col-md-6">
+            <h3 class="text-danger">Silme Onayı</h3>
+
+            <div class="alert alert-warning">
+                Bu müsaitlik kaydını silmek istediğinizden emin misiniz?
+            </div>
+
+            <div class="card mb-4">
+                <div class="card-body">
+                    <p><strong>Gün:</strong> @GetGunAdi(Model.Gun)</p>
+                    <p><strong>Başlangıç:</strong> @Model.BaslangicSaati.ToString("HH:mm")</p>
+                    <p><strong>Bitiş:</strong> @Model.BitisSaati.ToString("HH:mm")</p>
+                </div>
+            </div>
+
+            <form asp-action="MusaitlikSil" method="post" class="d-inline">
+                <input type="hidden" name="id" value="@Model.Id" />
+                <input type="hidden" name="veterinerId" value="@Model.VeterinererId" />
+                <button type="submit" class="btn btn-danger">Sil</button>
+            </form>
+            <a href="@Url.Action("Musaitlik", new { veterinerId = Model.VeterinererId })" class="btn btn-secondary">İptal</a>
+        </div>
+    </div>
+</div>
+
+@functions {
+    private string GetGunAdi(DayOfWeek gun)
+    {
+        return gun switch
+        {
+            DayOfWeek.Monday => "Pazartesi",
+            DayOfWeek.Tuesday => "Salı",
+            DayOfWeek.Wednesday => "Çarşamba",
+            DayOfWeek.Thursday => "Perşembe",
+            DayOfWeek.Friday => "Cuma",
+            DayOfWeek.Saturday => "Cumartesi",
+            DayOfWeek.Sunday => "Pazar",
+            _ => gun.ToString()
+        };
+    }
+}

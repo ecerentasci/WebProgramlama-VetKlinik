@@ -1,0 +1,56 @@
+@model IEnumerable<VeterinerMusaitlik>
+
+@{
+    ViewData["Title"] = "Müsaitlik Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">@ViewBag.Veteriner.Ad @ViewBag.Veteriner.Soyad - Müsaitlik Yönetimi</h1>
+
+    <a href="@Url.Action("MusaitlikEkle", new { veterinerId = ViewBag.Veteriner.Id })" class="btn btn-primary mb-3">Yeni Müsaitlik Ekle</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Gün</th>
+                <th>Başlangıç</th>
+                <th>Bitiş</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var musaitlik in Model)
+            {
+                <tr>
+                    <td>@GetGunAdi(musaitlik.Gun)</td>
+                    <td>@musaitlik.BaslangicSaati.ToString("HH:mm")</td>
+                    <td>@musaitlik.BitisSaati.ToString("HH:mm")</td>
+                    <td>
+                        <a href="@Url.Action("MusaitlikDuzenle", new { musaitlik.Id, veterinerId = ViewBag.Veteriner.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("MusaitlikSil", new { musaitlik.Id, veterinerId = ViewBag.Veteriner.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+    <a href="@Url.Action("Index")" class="btn btn-secondary mt-3">Geri Dön</a>
+</div>
+
+@functions {
+    private string GetGunAdi(DayOfWeek gun)
+    {
+        return gun switch
+        {
+            DayOfWeek.Monday => "Pazartesi",
+            DayOfWeek.Tuesday => "Salı",
+            DayOfWeek.Wednesday => "Çarşamba",
+            DayOfWeek.Thursday => "Perşembe",
+            DayOfWeek.Friday => "Cuma",
+            DayOfWeek.Saturday => "Cumartesi",
+            DayOfWeek.Sunday => "Pazar",
+            _ => gun.ToString()
+        };
+    }
+}

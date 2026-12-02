@@ -1,0 +1,78 @@
+using Microsoft.EntityFrameworkCore;
+using VetKlinik.Data;
+using VetKlinik.Models.Entities;
+
+namespace VetKlinik.Services;
+
+public class VeterinerService : IVeterinerService
+{
+    private readonly AppDbContext _context;
+
+    public VeterinerService(AppDbContext context)
+    {
+        _context = context;
+    }
+
+    public async Task<IEnumerable<Veteriner>> GetAllAsync()
+    {
+        return await _context.Veterinerler
+            .Include(v => v.User)
+            .Include(v => v.Klinik)
+            .Include(v => v.Uzmanliklar)
+            .Include(v => v.Hizmetler)
+            .ToListAsync();
+    }
+
+    public async Task<IEnumerable<Veteriner>> GetByKlinikIdAsync(int klinikId)
+    {
+        return await _context.Veterinerler
+            .Where(v => v.KlinikId == klinikId)
+            .Include(v => v.User)
+            .Include(v => v.Klinik)
+            .Include(v => v.Uzmanliklar)
+            .Include(v => v.Hizmetler)
+            .ToListAsync();
+    }
+
+    public async Task<Veteriner?> GetByIdAsync(int id)
+    {
+        return await _context.Veterinerler
+            .Include(v => v.User)
+            .Include(v => v.Klinik)
+            .Include(v => v.Uzmanliklar).ThenInclude(u => u.UzmanlikAlani)
+            .Include(v => v.Hizmetler).ThenInclude(h => h.Hizmet)
+            .Include(v => v.Musaitliklar)
+            .FirstOrDefaultAsync(v => v.Id == id);
+    }
+
+    public async Task CreateAsync(Veteriner veteriner)
+    {
+        _context.Veterinerler.Add(veteriner);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task UpdateAsync(Veteriner veteriner)
+    {
+        _context.Veterinerler.Update(veteriner);
+        await _context.SaveChangesAsync();
+    }
+
+    public async Task<bool> DeleteAsync(int id)
+    {
+        var veteriner = await _context.Veterinerler
+            .Include(v => v.Randevular)
+            .FirstOrDefaultAsync(v => v.Id == id);
+
+        if (veteriner == null) return false;
+
+        // Randevusu varsa silme
+        if (veteriner.Randevular.Any())
+        {
+            return false;
+        }
+
+        _context.Veterinerler.Remove(veteriner);
+        await _context.SaveChangesAsync();
+        return true;
+    }
+}

@@ -1,0 +1,47 @@
+@model IEnumerable<Veteriner>
+
+@{
+    ViewData["Title"] = "Veteriner Yönetimi";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container-fluid mt-4">
+    <h1 class="mb-4">Veteriner Yönetimi</h1>
+
+    <a href="@Url.Action("Ekle")" class="btn btn-primary mb-3">Yeni Veteriner Ekle</a>
+
+    <table class="table table-striped">
+        <thead>
+            <tr>
+                <th>Ad Soyadı</th>
+                <th>Unvan</th>
+                <th>Klinik</th>
+                <th>Telefon</th>
+                <th>Uzmanlıklar</th>
+                <th>İşlem</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var veteriner in Model)
+            {
+                <tr>
+                    <td>@veteriner.Ad @veteriner.Soyad</td>
+                    <td>@veteriner.Unvan</td>
+                    <td>@veteriner.Klinik.Ad</td>
+                    <td>@veteriner.Telefon</td>
+                    <td>
+                        @if (veteriner.Uzmanliklar.Any())
+                        {
+                            @string.Join(", ", veteriner.Uzmanliklar.Select(u => u.UzmanlikAlani.Ad))
+                        }
+                    </td>
+                    <td>
+                        <a href="@Url.Action("Duzenle", new { veteriner.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Musaitlik", new { veterinerId = veteriner.Id })" class="btn btn-sm btn-info">Müsaitlik</a>
+                        <a href="@Url.Action("Sil", new { veteriner.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

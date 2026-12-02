@@ -1,0 +1,60 @@
+@model IEnumerable<Veteriner>
+
+@{
+    ViewData["Title"] = "Veterinerlerimiz";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Veterinerlerimiz</h1>
+
+    <div class="row">
+        @foreach (var veteriner in Model)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@veteriner.Ad @veteriner.Soyad</h5>
+                        @if (!string.IsNullOrEmpty(veteriner.Unvan))
+                        {
+                            <p class="text-muted">@veteriner.Unvan</p>
+                        }
+                        <p class="card-text">@veteriner.Biyografi</p>
+                        <p><strong>Klinik:</strong> @veteriner.Klinik.Ad</p>
+
+                        @if (veteriner.Uzmanliklar.Any())
+                        {
+                            <p>
+                                <strong>Uzmanlık Alanları:</strong><br />
+                                @foreach (var uzmanlik in veteriner.Uzmanliklar)
+                                {
+                                    <span class="badge bg-info">@uzmanlik.UzmanlikAlani.Ad</span>
+                                }
+                            </p>
+                        }
+
+                        @if (veteriner.Hizmetler.Any())
+                        {
+                            <p>
+                                <strong>Hizmetler:</strong><br />
+                                @foreach (var hizmet in veteriner.Hizmetler.Take(3))
+                                {
+                                    <span class="badge bg-success">@hizmet.Hizmet.Ad</span>
+                                }
+                                @if (veteriner.Hizmetler.Count > 3)
+                                {
+                                    <span class="badge bg-secondary">+@(veteriner.Hizmetler.Count - 3)</span>
+                                }
+                            </p>
+                        }
+
+                        @if (!string.IsNullOrEmpty(veteriner.Telefon))
+                        {
+                            <p><strong>Telefon:</strong> @veteriner.Telefon</p>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
