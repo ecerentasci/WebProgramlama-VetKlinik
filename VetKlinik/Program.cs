@@ -40,6 +40,8 @@ builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IUzmanlikAlaniService, UzmanlikAlaniService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IVeterinerMusaitlikService, VeterinerMusaitlikService>();
+builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
+builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 
 // HttpContextAccessor
 builder.Services.AddHttpContextAccessor();

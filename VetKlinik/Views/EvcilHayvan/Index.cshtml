@@ -1,0 +1,57 @@
+@model IEnumerable<EvcilHayvan>
+
+@{
+    ViewData["Title"] = "Evcil Hayvanlarım";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2 class="mb-4">Evcil Hayvanlarım</h2>
+
+    <a href="@Url.Action("Ekle")" class="btn btn-primary mb-3">Yeni Hayvan Ekle</a>
+
+    <div class="row">
+        @foreach (var hayvan in Model)
+        {
+            <div class="col-md-4 mb-4">
+                <div class="card h-100">
+                    @if (!string.IsNullOrEmpty(hayvan.FotografYolu))
+                    {
+                        <img src="@hayvan.FotografYolu" class="card-img-top" alt="@hayvan.Ad" style="height: 250px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                            <span>Fotoğraf yok</span>
+                        </div>
+                    }
+                    <div class="card-body">
+                        <h5 class="card-title">@hayvan.Ad</h5>
+                        <p class="card-text">
+                            <small><strong>Tür:</strong> @hayvan.Tur</small><br />
+                            @if (!string.IsNullOrEmpty(hayvan.Irk))
+                            {
+                                <small><strong>Irk:</strong> @hayvan.Irk</small><br />
+                            }
+                            <small><strong>Cinsiyet:</strong> @hayvan.Cinsiyet</small><br />
+                            @if (hayvan.Kilo.HasValue)
+                            {
+                                <small><strong>Kilo:</strong> @hayvan.Kilo kg</small>
+                            }
+                        </p>
+                    </div>
+                    <div class="card-footer">
+                        <a href="@Url.Action("Detay", new { hayvan.Id })" class="btn btn-sm btn-info">Detay</a>
+                        <a href="@Url.Action("Duzenle", new { hayvan.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Sil", new { hayvan.Id })" class="btn btn-sm btn-danger">Sil</a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+
+    @if (!Model.Any())
+    {
+        <div class="alert alert-info">Henüz evcil hayvan kaydı yok. <a href="@Url.Action("Ekle")">Yeni hayvan ekle</a></div>
+    }
+</div>

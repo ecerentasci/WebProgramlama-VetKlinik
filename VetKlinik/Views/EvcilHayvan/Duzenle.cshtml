@@ -1,0 +1,70 @@
+@model EvcilHayvan
+
+@{
+    ViewData["Title"] = "Hayvan Düzenle";
+}
+
+<div class="container mt-4">
+    <div class="col-md-6">
+        <h2>Hayvan Düzenle</h2>
+        <form asp-action="Duzenle" method="post" enctype="multipart/form-data">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+            <input type="hidden" asp-for="Id" />
+            <input type="hidden" asp-for="SahipId" />
+            <input type="hidden" asp-for="OlusturulmaTarihi" />
+
+            <div class="mb-3">
+                <label asp-for="Ad" class="form-label"></label>
+                <input asp-for="Ad" class="form-control" />
+                <span asp-validation-for="Ad" class="text-danger"></span>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Tur" class="form-label"></label>
+                        <input asp-for="Tur" class="form-control" />
+                        <span asp-validation-for="Tur" class="text-danger"></span>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Irk" class="form-label"></label>
+                        <input asp-for="Irk" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Cinsiyet" class="form-label"></label>
+                        <select asp-for="Cinsiyet" class="form-control">
+                            <option value="0" selected="@(Model.Cinsiyet == Cinsiyet.Erkek)">Erkek</option>
+                            <option value="1" selected="@(Model.Cinsiyet == Cinsiyet.Dişi)">Dişi</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label asp-for="Kilo" class="form-label"></label>
+                        <input asp-for="Kilo" type="number" step="0.1" class="form-control" />
+                        <span asp-validation-for="Kilo" class="text-danger"></span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <label for="fotograf" class="form-label">Yeni Fotoğraf</label>
+                <input type="file" name="fotograf" id="fotograf" class="form-control" accept="image/jpeg,image/png,image/webp" />
+            </div>
+
+            <button type="submit" class="btn btn-primary">Kaydet</button>
+            <a href="@Url.Action("Index")" class="btn btn-secondary">İptal</a>
+        </form>
+    </div>
+</div>
+
+@section Scripts {
+    @{await Html.RenderPartialAsync("_ValidationScriptsPartial");}
+}
