@@ -23,10 +23,7 @@
                 </div>
             </div>
 
-            @if (ViewBag.ErrorMessage != null)
-            {
-                <div class="alert alert-danger">@ViewBag.ErrorMessage</div>
-            }
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
             <form asp-action="Sil" method="post" class="d-inline">
                 <input type="hidden" name="id" value="@Model.Id" />

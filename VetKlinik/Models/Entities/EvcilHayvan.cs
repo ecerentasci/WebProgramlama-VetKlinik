@@ -7,8 +7,7 @@ public class EvcilHayvan
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Sahip seçimi zorunludur.")]
-    [Display(Name = "Sahip")]
+    // Formdan gelmez; giriş yapan kullanıcının Id'si sunucuda atanır (IDOR koruması)
     public string SahipId { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Hayvan adı zorunludur.")]

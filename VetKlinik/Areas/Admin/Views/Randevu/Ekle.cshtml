@@ -1,0 +1,18 @@
+@model RandevuAlViewModel
+
+@{
+    ViewData["Title"] = "Yeni Randevu";
+}
+
+<div class="col-lg-8">
+    <h2 class="mb-3">Yeni Randevu</h2>
+    <p class="text-muted">Üye adına randevu oluşturulur. Müsaitlik ve çakışma kuralları üye ekranındakiyle aynıdır.</p>
+
+    <partial name="_RandevuSihirbazi" model="Model" />
+    <a asp-action="Index" class="btn btn-secondary mt-2">Listeye Dön</a>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-sihirbazi.js" asp-append-version="true"></script>
+}

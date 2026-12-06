@@ -1,0 +1,51 @@
+@model IEnumerable<Klinik>
+
+@{
+    ViewData["Title"] = "İletişim";
+    var gunAdlari = new Dictionary<DayOfWeek, string>
+    {
+        [DayOfWeek.Monday] = "Pazartesi", [DayOfWeek.Tuesday] = "Salı", [DayOfWeek.Wednesday] = "Çarşamba",
+        [DayOfWeek.Thursday] = "Perşembe", [DayOfWeek.Friday] = "Cuma", [DayOfWeek.Saturday] = "Cumartesi",
+        [DayOfWeek.Sunday] = "Pazar"
+    };
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">İletişim ve Çalışma Saatleri</h1>
+
+    @foreach (var klinik in Model)
+    {
+        <div class="card mb-4">
+            <div class="card-body">
+                <h4 class="card-title">@klinik.Ad</h4>
+                <p class="mb-1"><strong>Adres:</strong> @klinik.Adres</p>
+                <p class="mb-1"><strong>Telefon:</strong> @klinik.Telefon</p>
+                @if (!string.IsNullOrEmpty(klinik.Email))
+                {
+                    <p class="mb-3"><strong>E-posta:</strong> @klinik.Email</p>
+                }
+
+                <table class="table table-sm w-auto">
+                    <tbody>
+                        @foreach (var saat in klinik.CalismaSaatleri.OrderBy(s => ((int)s.Gun + 6) % 7))
+                        {
+                            <tr>
+                                <td class="pe-4">@gunAdlari[saat.Gun]</td>
+                                <td>
+                                    @if (saat.Kapali)
+                                    {
+                                        <span class="badge bg-danger">Kapalı</span>
+                                    }
+                                    else
+                                    {
+                                        @($"{saat.AciliseSaati:HH\\:mm} - {saat.KapanisSaati:HH\\:mm}")
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>

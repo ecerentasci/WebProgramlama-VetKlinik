@@ -50,13 +50,19 @@
                             @if (userRoles.Contains("Veteriner"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-info fw-bold" asp-area="" asp-controller="Veteriner" asp-action="Randevular">Randevularım</a>
+                                    <a class="nav-link text-info fw-bold" asp-area="" asp-controller="VeterinerPanel" asp-action="Randevular">Randevularım</a>
                                 </li>
                             }
                             @if (userRoles.Contains("Uye"))
                             {
                                 <li class="nav-item">
-                                    <a class="nav-link text-success fw-bold" asp-area="" asp-controller="Uye" asp-action="Index">Panelim</a>
+                                    <a class="nav-link text-success fw-bold" asp-area="" asp-controller="EvcilHayvan" asp-action="Index">Hayvanlarım</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link text-success fw-bold" asp-area="" asp-controller="Randevu" asp-action="Index">Randevularım</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link btn btn-sm btn-success text-white ms-2" asp-area="" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
                                 </li>
                             }
 
@@ -68,7 +74,7 @@
                                     <li><a class="dropdown-item" href="#">Profilim</a></li>
                                     <li><hr class="dropdown-divider"></li>
                                     <li>
-                                        <form method="post" asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home")">
+                                        <form method="post" asp-area="" asp-controller="Account" asp-action="Cikis">
                                             <button class="dropdown-item" type="submit">Çıkış Yap</button>
                                         </form>
                                     </li>
@@ -92,6 +98,20 @@
 
     <div class="container mt-4 mb-4">
         <main role="main">
+            @if (TempData["Basari"] is string basari)
+            {
+                <div class="alert alert-success alert-dismissible fade show">
+                    @basari
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
+            @if (TempData["Hata"] is string hata)
+            {
+                <div class="alert alert-danger alert-dismissible fade show">
+                    @hata
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Kapat"></button>
+                </div>
+            }
             @RenderBody()
         </main>
     </div>

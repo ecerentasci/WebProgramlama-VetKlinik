@@ -11,7 +11,7 @@
             <h3 class="text-danger">Silme Onayı</h3>
 
             <div class="alert alert-warning">
-                <strong>Dr. @Model.Ad @Model.Soyad</strong>'ı silmek istediğinizden emin misiniz?
+                <strong>@Model.TamAd</strong>'ı silmek istediğinizden emin misiniz?
             </div>
 
             <div class="card mb-4">
@@ -22,6 +22,8 @@
                     <p><strong>Telefon:</strong> @Model.Telefon</p>
                 </div>
             </div>
+
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
             <form asp-action="Sil" method="post" class="d-inline">
                 <input type="hidden" name="id" value="@Model.Id" />

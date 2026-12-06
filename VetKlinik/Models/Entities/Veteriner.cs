@@ -1,4 +1,5 @@
 using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 using VetKlinik.Data;
 
 namespace VetKlinik.Models.Entities;
@@ -7,8 +8,7 @@ public class Veteriner
 {
     public int Id { get; set; }
 
-    [Required(ErrorMessage = "Kullanıcı seçimi zorunludur.")]
-    [Display(Name = "Kullanıcı")]
+    // Formdan gelmez; hekim hesabı oluşturulunca sunucu doldurur
     public string UserId { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Klinik seçimi zorunludur.")]
@@ -37,6 +37,10 @@ public class Veteriner
     [StringLength(500, ErrorMessage = "Biyografi maksimum 500 karakter olmalıdır.")]
     [Display(Name = "Biyografi")]
     public string? Biyografi { get; set; }
+
+    // Ekranda ve mesajlarda kullanılan tam ad, ör. "Dr. Ayşe Kaya" (veritabanında sütun değil)
+    [NotMapped]
+    public string TamAd => $"{Unvan} {Ad} {Soyad}".Trim();
 
     public AppUser User { get; set; } = null!;
     public Klinik Klinik { get; set; } = null!;

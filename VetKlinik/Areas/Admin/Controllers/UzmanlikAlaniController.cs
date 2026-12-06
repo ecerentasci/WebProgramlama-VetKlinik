@@ -74,7 +74,7 @@ public class UzmanlikAlaniController : Controller
         var success = await _service.DeleteAsync(id);
         if (!success)
         {
-            ModelState.AddModelError("", "Silme işlemi başarısız.");
+            ModelState.AddModelError("", "Bu uzmanlık alanı bir veya daha fazla hekime atanmış. Önce hekimlerden kaldırın.");
             var uzmanlikAlani = await _service.GetByIdAsync(id);
             return View(uzmanlikAlani);
         }

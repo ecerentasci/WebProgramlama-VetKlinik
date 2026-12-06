@@ -1,7 +1,9 @@
-# Veteriner Kliniği Randevu Sistemi
+# Veteriner Kliniği Randevu ve Hasta Takip Sistemi
 
-Öğrenci: Ebrar Ceren Taşçı (g231210085)
-Ders: Web Programlama - 2. Öğretim A
+- Öğrenci No: g231210085
+- Ad Soyad: Ebrar Ceren Taşçı
+- Ders Grubu: 2A
+- GitHub: https://github.com/ecerentasci/WebProgramlama-VetKlinik
 
 Veteriner kliniği için randevu yönetim sistemi. Hayvan sahibi randevu alır, veteriner onaylar, aşı takibi yapılır.
 
@@ -52,7 +54,7 @@ AppUser
 └─ EvcilHayvan (Ad, Tur, Irk, DogumTarihi, Kilo, Cinsiyet, FotografYolu)
    └─ AsiKaydi (AsiAdi, YapildigiTarih, SonrakiDozTarihi, Not)
    └─ Randevu (BaslangicZamani, BitisZamani, Ucret, Durum, RedNedeni)
-      └─ MuayeneNotu (Tesisler, Bulguveya, Tedavi, Reçete, KiloOlcumu)
+      └─ MuayeneNotu (Teshis, Bulgular, Tedavi, ReceteVeOneri, KiloOlcumu)
 
 McpErisimAnahtari
 └─ AppUser (Yetkilendirme için)

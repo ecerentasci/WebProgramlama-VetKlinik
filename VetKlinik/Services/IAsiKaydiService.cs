@@ -4,12 +4,20 @@ namespace VetKlinik.Services;
 
 public interface IAsiKaydiService
 {
-    Task<IEnumerable<AsiKaydi>> GetByHayvanIdAsync(int hayvanId);
-    Task<IEnumerable<AsiKaydi>> GetByHayvanIdForUserAsync(int hayvanId, string userId);
-    Task<AsiKaydi?> GetByIdAsync(int id);
+    // Üye işlemleri — hayvan kullanıcıya ait değilse Bulunamadi döner (IDOR koruması)
+    Task<List<AsiKaydi>> GetByHayvanIdForUserAsync(int hayvanId, string userId);
     Task<AsiKaydi?> GetByIdForUserAsync(int id, string userId);
-    Task CreateAsync(AsiKaydi kaydi);
-    Task UpdateAsync(AsiKaydi kaydi);
-    Task<bool> DeleteAsync(int id);
-    Task<bool> DeleteForUserAsync(int id, string userId);
+    Task<ServiceResult> CreateForUserAsync(AsiKaydi kaydi, string userId);
+    Task<ServiceResult> UpdateForUserAsync(AsiKaydi kaydi, string userId);
+    Task<ServiceResult> DeleteForUserAsync(int id, string userId);
+
+    // Veteriner — yalnızca kendisine randevu almış hayvanlara aşı ekleyebilir
+    Task<ServiceResult> CreateForVeterinerAsync(AsiKaydi kaydi, string veterinerUserId);
+
+    // Admin işlemleri
+    Task<List<AsiKaydi>> AraAsync(string? arama);
+    Task<AsiKaydi?> GetByIdAsync(int id);
+    Task<ServiceResult> CreateAsync(AsiKaydi kaydi);
+    Task<ServiceResult> UpdateAsync(AsiKaydi kaydi);
+    Task<ServiceResult> DeleteAsync(int id);
 }

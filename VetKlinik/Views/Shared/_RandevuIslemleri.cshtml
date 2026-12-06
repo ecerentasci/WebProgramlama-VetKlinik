@@ -1,0 +1,44 @@
+@model Randevu
+@using VetKlinik.Services
+@*
+    Onayla / Reddet / Tamamla / İptal butonları — veteriner paneli ve admin detay sayfası kullanır.
+    Formlar mevcut controller'a gönderilir (VeterinerPanel veya Admin/Randevu).
+    Butonlar yalnızca durum makinesinin izin verdiği geçişler için gösterilir; asıl kontrol serviste.
+    ViewData["IptalGoster"] = true ise İptal butonu da çıkar (yalnızca admin).
+*@
+@{
+    var iptalGoster = ViewData["IptalGoster"] is true;
+    var basladi = Model.BaslangicZamani <= DateTime.Now;
+}
+
+<div class="d-flex flex-wrap gap-2 mb-3">
+    @if (RandevuDurumMakinesi.GecisGecerliMi(Model.Durum, RandevuDurumu.Onaylandi))
+    {
+        <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-success">Onayla</button>
+        </form>
+    }
+    @if (RandevuDurumMakinesi.GecisGecerliMi(Model.Durum, RandevuDurumu.Tamamlandi))
+    {
+        <form asp-action="Tamamla" asp-route-id="@Model.Id" method="post">
+            <button type="submit" class="btn btn-primary" @(basladi ? "" : "disabled")
+                    title="@(basladi ? "" : "Randevu saati gelince tamamlanabilir")">Tamamlandı Olarak İşaretle</button>
+        </form>
+    }
+    @if (iptalGoster && RandevuDurumMakinesi.GecisGecerliMi(Model.Durum, RandevuDurumu.IptalEdildi))
+    {
+        <form asp-action="Iptal" asp-route-id="@Model.Id" method="post" onsubmit="return confirm('Randevu iptal edilsin mi?');">
+            <button type="submit" class="btn btn-outline-danger">İptal Et</button>
+        </form>
+    }
+</div>
+
+@if (RandevuDurumMakinesi.GecisGecerliMi(Model.Durum, RandevuDurumu.Reddedildi))
+{
+    <form asp-action="Reddet" asp-route-id="@Model.Id" method="post" class="card card-body mb-3">
+        <label for="redNedeni" class="form-label fw-bold">Reddet</label>
+        <textarea id="redNedeni" name="redNedeni" class="form-control mb-2" rows="2" maxlength="500" required
+                  placeholder="Red nedeni (hayvan sahibine gösterilir)"></textarea>
+        <div><button type="submit" class="btn btn-danger">Reddet</button></div>
+    </form>
+}

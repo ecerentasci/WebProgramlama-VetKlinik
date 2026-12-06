@@ -1,0 +1,68 @@
+@model List<EvcilHayvan>
+
+@{
+    ViewData["Title"] = "Evcil Hayvanlar";
+    int sayfa = ViewBag.Sayfa;
+    int toplamSayfa = ViewBag.ToplamSayfa;
+    string? arama = ViewBag.Arama;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Evcil Hayvanlar <small class="text-muted fs-6">(@ViewBag.Toplam kayıt)</small></h1>
+    <a asp-action="Ekle" class="btn btn-primary">Yeni Hayvan Ekle</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="arama" value="@arama" class="form-control" placeholder="Ad, tür, ırk veya sahip e-postası ile ara" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrEmpty(arama))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        }
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>Ad</th><th>Tür / Irk</th><th>Doğum Tarihi</th><th>Kilo</th><th>Sahibi</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var h in Model)
+        {
+            <tr>
+                <td>@h.Ad</td>
+                <td>@h.Tur @(h.Irk != null ? $"/ {h.Irk}" : "")</td>
+                <td>@h.DogumTarihi.ToString("dd.MM.yyyy")</td>
+                <td>@(h.Kilo.HasValue ? $"{h.Kilo} kg" : "-")</td>
+                <td>@h.Sahip.Ad @h.Sahip.Soyad<br /><small class="text-muted">@h.Sahip.Email</small></td>
+                <td class="text-nowrap">
+                    <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-info">Detay</a>
+                    <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                    <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Kayıt bulunamadı.</p>
+}
+
+@if (toplamSayfa > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= toplamSayfa; i++)
+            {
+                <li class="page-item @(i == sayfa ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-sayfa="@i" asp-route-arama="@arama">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

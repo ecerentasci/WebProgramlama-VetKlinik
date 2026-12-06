@@ -34,6 +34,13 @@
                     <label for="Email" class="form-label">E-posta Adresi (Kullanıcı Hesabı)</label>
                     <input type="email" name="Email" id="Email" class="form-control" required />
                     <small class="form-text text-muted">Bu e-posta ile giriş yapabilecek.</small>
+                    <span class="text-danger">@Html.ValidationMessage("Email")</span>
+                </div>
+
+                <div class="mb-3">
+                    <label for="Sifre" class="form-label">Şifre</label>
+                    <input type="password" name="Sifre" id="Sifre" class="form-control" required minlength="3" />
+                    <span class="text-danger">@Html.ValidationMessage("Sifre")</span>
                 </div>
 
                 <div class="row">

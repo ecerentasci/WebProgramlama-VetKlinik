@@ -1,0 +1,39 @@
+@model Randevu
+@* Randevu detay tablosu ve muayene notu — üye, veteriner ve admin detay sayfaları ortak kullanır *@
+@{
+    var sure = (int)(Model.BitisZamani - Model.BaslangicZamani).TotalMinutes;
+}
+
+<table class="table table-sm w-auto">
+    <tr><th class="pe-4">Durum</th><td><partial name="_RandevuDurumRozeti" model="Model.Durum" /></td></tr>
+    <tr><th>Tarih</th><td>@Model.BaslangicZamani.ToString("dd MMMM yyyy dddd")</td></tr>
+    <tr><th>Saat</th><td>@Model.BaslangicZamani.ToString("HH:mm") - @Model.BitisZamani.ToString("HH:mm") (@sure dk)</td></tr>
+    <tr><th>Hizmet</th><td>@Model.Hizmet.Ad</td></tr>
+    <tr><th>Ücret</th><td>@Model.Ucret.ToString("0.##") ₺ <small class="text-muted">(randevu alındığı andaki ücret)</small></td></tr>
+    <tr><th>Veteriner</th><td>@Model.Veteriner.TamAd</td></tr>
+    <tr><th>Evcil Hayvan</th><td>@Model.EvcilHayvan.Ad (@Model.EvcilHayvan.Tur)</td></tr>
+    <tr><th>Sahibi</th><td>@Model.EvcilHayvan.Sahip.Ad @Model.EvcilHayvan.Sahip.Soyad — @Model.EvcilHayvan.Sahip.Telefon</td></tr>
+    @if (!string.IsNullOrEmpty(Model.SahipNotu))
+    {
+        <tr><th>Sahibin Notu</th><td>@Model.SahipNotu</td></tr>
+    }
+    @if (Model.Durum == RandevuDurumu.Reddedildi)
+    {
+        <tr><th>Red Nedeni</th><td class="text-danger">@Model.RedNedeni</td></tr>
+    }
+    <tr><th>Oluşturulma</th><td>@Model.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</td></tr>
+</table>
+
+@if (Model.MuayeneNotu is { } not)
+{
+    <div class="card mb-3">
+        <div class="card-header fw-bold">Muayene Notu</div>
+        <div class="card-body">
+            <p class="mb-1"><strong>Teşhis:</strong> @not.Teshis</p>
+            @if (!string.IsNullOrEmpty(not.Bulgular)) { <p class="mb-1"><strong>Bulgular:</strong> @not.Bulgular</p> }
+            @if (!string.IsNullOrEmpty(not.Tedavi)) { <p class="mb-1"><strong>Tedavi:</strong> @not.Tedavi</p> }
+            @if (!string.IsNullOrEmpty(not.ReceteVeOneri)) { <p class="mb-1"><strong>Reçete / Öneri:</strong> @not.ReceteVeOneri</p> }
+            @if (not.KiloOlcumu.HasValue) { <p class="mb-0"><strong>Ölçülen kilo:</strong> @not.KiloOlcumu kg</p> }
+        </div>
+    </div>
+}

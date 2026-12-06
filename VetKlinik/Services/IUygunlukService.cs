@@ -1,0 +1,13 @@
+namespace VetKlinik.Services;
+
+// Randevu zamanının uygunluğu: hekim-hizmet eşleşmesi, klinik çalışma saatleri, hekim müsaitliği,
+// hekim ve hayvan için çakışma, geçmiş zaman. MVC, API ve MCP aynı kontrolü kullanır.
+public interface IUygunlukService
+{
+    // Verilen başlangıç zamanı için bütün kuralları kontrol eder; uygun değilse nedeni Türkçe mesajla döner.
+    // haricRandevuId: randevunun saati değiştirilirken kendisiyle çakışma sayılmasın diye verilir.
+    Task<ServiceResult> KontrolEtAsync(int veterinerId, int hizmetId, int evcilHayvanId, DateTime baslangic, int? haricRandevuId = null);
+
+    // Bir gün için alınabilecek başlangıç saatleri (15 dakikalık adımlarla)
+    Task<List<TimeOnly>> UygunSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId = null, int? haricRandevuId = null);
+}

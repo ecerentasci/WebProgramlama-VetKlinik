@@ -45,14 +45,20 @@ public class VeterinerController : Controller
 
     [HttpPost]
     [ValidateAntiForgeryToken]
-    public async Task<IActionResult> Ekle(Veteriner veteriner, string? Email, string? Uzmanliklar, string? Hizmetler)
+    public async Task<IActionResult> Ekle(Veteriner veteriner, string? Email, string? Sifre, string? Uzmanliklar, string? Hizmetler)
     {
         if (string.IsNullOrEmpty(Email))
         {
             ModelState.AddModelError("Email", "E-posta adresi zorunludur.");
         }
 
-        if (ModelState.IsValid && !string.IsNullOrEmpty(Email))
+        // Şifre koda yazılmaz; admin yeni hekim hesabı için formda belirler
+        if (string.IsNullOrEmpty(Sifre) || Sifre.Length < 3)
+        {
+            ModelState.AddModelError("Sifre", "Şifre en az 3 karakter olmalıdır.");
+        }
+
+        if (ModelState.IsValid && !string.IsNullOrEmpty(Email) && !string.IsNullOrEmpty(Sifre))
         {
             // Kullanıcı hesabı oluştur
             var user = new AppUser
@@ -64,7 +70,7 @@ public class VeterinerController : Controller
                 Soyad = veteriner.Soyad
             };
 
-            var result = await _userManager.CreateAsync(user, "Sifre123!");
+            var result = await _userManager.CreateAsync(user, Sifre);
             if (result.Succeeded)
             {
                 await _userManager.AddToRoleAsync(user, "Veteriner");

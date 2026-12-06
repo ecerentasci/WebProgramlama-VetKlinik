@@ -1,0 +1,28 @@
+@model RandevuAlViewModel
+
+@{
+    ViewData["Title"] = "Randevu Al";
+    var hayvanVar = ((List<Microsoft.AspNetCore.Mvc.Rendering.SelectListItem>)ViewBag.Hayvanlar).Any();
+}
+
+<div class="col-lg-8">
+    <h2 class="mb-3">Randevu Al</h2>
+
+    @if (!hayvanVar)
+    {
+        <div class="alert alert-info">
+            Randevu alabilmek için önce bir evcil hayvan eklemelisiniz.
+            <a asp-controller="EvcilHayvan" asp-action="Ekle">Hayvan ekle</a>
+        </div>
+    }
+    else
+    {
+        <p class="text-muted">Randevunuz veteriner onaylayana kadar <strong>Bekliyor</strong> durumunda kalır.</p>
+        <partial name="_RandevuSihirbazi" model="Model" />
+    }
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script src="~/js/randevu-sihirbazi.js" asp-append-version="true"></script>
+}

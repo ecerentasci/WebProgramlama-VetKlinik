@@ -36,6 +36,7 @@
                 <div class="card-body">
                     <h5 class="card-title">Bekleyen Randevu</h5>
                     <p class="card-text display-4">@ViewBag.BekleyenRandevu</p>
+                    <a href="@Url.Action("Index", "Randevu", new { durum = "Bekliyor" })" class="text-dark small">Bekleyenleri gör</a>
                 </div>
             </div>
         </div>
@@ -69,7 +70,55 @@
                                 Veteriner Yönetimi
                             </a>
                         </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="@Url.Action("Index", "EvcilHayvan")" class="btn btn-outline-secondary w-100">
+                                Evcil Hayvanlar
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="@Url.Action("Index", "Randevu")" class="btn btn-outline-dark w-100">
+                                Randevular
+                            </a>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <a href="@Url.Action("Index", "AsiKaydi")" class="btn btn-outline-danger w-100">
+                                Aşı Kayıtları
+                            </a>
+                        </div>
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="row mt-4">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Bugünün Randevuları</h5></div>
+                <div class="card-body">
+                    @{ var bugunku = (List<Randevu>)ViewBag.BugunkuRandevular; }
+                    @if (bugunku.Any())
+                    {
+                        <table class="table table-sm align-middle mb-0">
+                            <thead><tr><th>Saat</th><th>Hayvan</th><th>Hizmet</th><th>Veteriner</th><th>Durum</th><th></th></tr></thead>
+                            <tbody>
+                                @foreach (var r in bugunku)
+                                {
+                                    <tr>
+                                        <td>@r.BaslangicZamani.ToString("HH:mm") - @r.BitisZamani.ToString("HH:mm")</td>
+                                        <td>@r.EvcilHayvan.Ad</td>
+                                        <td>@r.Hizmet.Ad</td>
+                                        <td>@r.Veteriner.TamAd</td>
+                                        <td><partial name="_RandevuDurumRozeti" model="r.Durum" /></td>
+                                        <td><a href="@Url.Action("Detay", "Randevu", new { id = r.Id })" class="btn btn-sm btn-outline-info">Detay</a></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    }
+                    else
+                    {
+                        <p class="text-muted mb-0">Bugün randevu yok.</p>
+                    }
                 </div>
             </div>
         </div>

@@ -86,6 +86,14 @@ public class AccountController : Controller
         return View(model);
     }
 
+    // Rolü yetmeyen kullanıcı buraya yönlendirilir (403)
+    [HttpGet]
+    public IActionResult ErisimReddedildi()
+    {
+        Response.StatusCode = StatusCodes.Status403Forbidden;
+        return View();
+    }
+
     [HttpPost]
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Cikis()

@@ -1,0 +1,51 @@
+@model MuayeneNotu
+
+@{
+    ViewData["Title"] = "Muayene Notu";
+    Randevu randevu = ViewBag.Randevu;
+}
+
+<div class="col-lg-8">
+    <h2>Muayene Notu</h2>
+    <p class="text-muted">
+        @randevu.EvcilHayvan.Ad — @randevu.Hizmet.Ad — @randevu.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")
+    </p>
+
+    <form asp-action="MuayeneNotu" asp-route-id="@randevu.Id" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+        <div class="mb-3">
+            <label asp-for="Teshis" class="form-label"></label>
+            <input asp-for="Teshis" class="form-control" />
+            <span asp-validation-for="Teshis" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Bulgular" class="form-label"></label>
+            <textarea asp-for="Bulgular" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Bulgular" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="Tedavi" class="form-label"></label>
+            <textarea asp-for="Tedavi" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="Tedavi" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="ReceteVeOneri" class="form-label"></label>
+            <textarea asp-for="ReceteVeOneri" class="form-control" rows="2"></textarea>
+            <span asp-validation-for="ReceteVeOneri" class="text-danger"></span>
+        </div>
+        <div class="mb-3">
+            <label asp-for="KiloOlcumu" class="form-label"></label>
+            <input asp-for="KiloOlcumu" class="form-control w-auto" step="0.01" />
+            <div class="form-text">Girilirse hayvanın kayıtlı kilosu da güncellenir.</div>
+            <span asp-validation-for="KiloOlcumu" class="text-danger"></span>
+        </div>
+
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Detay" asp-route-id="@randevu.Id" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

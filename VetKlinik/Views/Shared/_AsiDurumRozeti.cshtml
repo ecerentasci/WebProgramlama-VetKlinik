@@ -1,0 +1,21 @@
+@model DateTime?
+@using VetKlinik.Services
+@* Sonraki doz tarihine göre renkli rozet: kural AsiTakvimi servisinde *@
+@{
+    var durum = AsiTakvimi.DurumHesapla(Model, DateTime.Today);
+}
+@switch (durum)
+{
+    case AsiDurumu.Gecikmis:
+        <span class="badge bg-danger">Gecikmiş</span>
+        break;
+    case AsiDurumu.Yaklasiyor:
+        <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+        break;
+    case AsiDurumu.Planlandi:
+        <span class="badge bg-success">Planlandı</span>
+        break;
+    default:
+        <span class="badge bg-secondary">Tek doz</span>
+        break;
+}

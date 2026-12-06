@@ -1,0 +1,60 @@
+@model RandevuAlViewModel
+@*
+    Randevu alma formu — üye (Randevu/Al) ve admin (Admin/Randevu/Ekle) kullanır.
+    Adımlar: hayvan → hizmet → hekim (AJAX) → tarih → uygun saatler (AJAX) → onay.
+    ViewBag.Hayvanlar ve ViewBag.Hizmetler controller'da hazırlanır. Davranış: wwwroot/js/randevu-sihirbazi.js
+*@
+
+<form method="post" id="randevuFormu" asp-antiforgery="true"
+      data-veteriner-url="@Url.Action("Veterinerler", "Uygunluk", new { area = "" })"
+      data-saat-url="@Url.Action("Saatler", "Uygunluk", new { area = "" })">
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+
+    <div class="mb-3">
+        <label asp-for="EvcilHayvanId" class="form-label fw-bold">1. Evcil hayvan</label>
+        <select asp-for="EvcilHayvanId" asp-items="ViewBag.Hayvanlar" class="form-select">
+            <option value="0">-- Hayvan seçin --</option>
+        </select>
+        <span asp-validation-for="EvcilHayvanId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="HizmetId" class="form-label fw-bold">2. Hizmet</label>
+        <select asp-for="HizmetId" asp-items="ViewBag.Hizmetler" class="form-select">
+            <option value="0">-- Hizmet seçin --</option>
+        </select>
+        <span asp-validation-for="HizmetId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="VeterinerId" class="form-label fw-bold">3. Veteriner <small class="text-muted fw-normal">(yalnızca bu hizmeti verenler)</small></label>
+        <select asp-for="VeterinerId" class="form-select" data-secili="@Model.VeterinerId">
+            <option value="0">-- Önce hizmet seçin --</option>
+        </select>
+        <span asp-validation-for="VeterinerId" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="Tarih" class="form-label fw-bold">4. Tarih</label>
+        <input asp-for="Tarih" class="form-control w-auto" min="@DateTime.Today.ToString("yyyy-MM-dd")" />
+        <span asp-validation-for="Tarih" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label class="form-label fw-bold">5. Uygun saatler</label>
+        <div id="saatBilgi" class="form-text mb-2">Saatleri görmek için hizmet, veteriner ve tarih seçin.</div>
+        <div id="saatler"></div>
+        <input type="hidden" asp-for="Saat" />
+        <span asp-validation-for="Saat" class="text-danger"></span>
+    </div>
+
+    <div class="mb-3">
+        <label asp-for="SahipNotu" class="form-label fw-bold"></label>
+        <textarea asp-for="SahipNotu" class="form-control" rows="2" placeholder="Şikâyet, özel durum vb."></textarea>
+        <span asp-validation-for="SahipNotu" class="text-danger"></span>
+    </div>
+
+    <div id="ozet" class="alert alert-info d-none"></div>
+
+    <button type="submit" class="btn btn-primary">6. Randevuyu Onayla</button>
+</form>

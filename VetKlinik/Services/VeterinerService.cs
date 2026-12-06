@@ -18,8 +18,8 @@ public class VeterinerService : IVeterinerService
         return await _context.Veterinerler
             .Include(v => v.User)
             .Include(v => v.Klinik)
-            .Include(v => v.Uzmanliklar)
-            .Include(v => v.Hizmetler)
+            .Include(v => v.Uzmanliklar).ThenInclude(u => u.UzmanlikAlani)
+            .Include(v => v.Hizmetler).ThenInclude(h => h.Hizmet)
             .ToListAsync();
     }
 
@@ -29,8 +29,16 @@ public class VeterinerService : IVeterinerService
             .Where(v => v.KlinikId == klinikId)
             .Include(v => v.User)
             .Include(v => v.Klinik)
-            .Include(v => v.Uzmanliklar)
-            .Include(v => v.Hizmetler)
+            .Include(v => v.Uzmanliklar).ThenInclude(u => u.UzmanlikAlani)
+            .Include(v => v.Hizmetler).ThenInclude(h => h.Hizmet)
+            .ToListAsync();
+    }
+
+    public async Task<List<Veteriner>> GetByHizmetIdAsync(int hizmetId)
+    {
+        return await _context.Veterinerler
+            .Where(v => v.Hizmetler.Any(h => h.HizmetId == hizmetId))
+            .OrderBy(v => v.Ad)
             .ToListAsync();
     }
 

@@ -4,17 +4,16 @@
     ViewData["Title"] = "Hayvan Sil";
 }
 
-<div class="container mt-4">
-    <div class="col-md-6">
-        <h3 class="text-danger">Silme Onayı</h3>
-        <div class="alert alert-warning">
-            <strong>@Model.Ad</strong>'ı silmek istediğinizden emin misiniz?
-        </div>
-
-        <form asp-action="Sil" method="post" class="d-inline">
-            <input type="hidden" name="id" value="@Model.Id" />
-            <button type="submit" class="btn btn-danger">Sil</button>
-        </form>
-        <a href="@Url.Action("Index")" class="btn btn-secondary">İptal</a>
+<div class="col-md-6">
+    <h3 class="text-danger">Silme Onayı</h3>
+    <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+    <div class="alert alert-warning">
+        <strong>@Model.Ad</strong> adlı hayvanı ve tüm aşı kayıtlarını silmek istediğinizden emin misiniz?
     </div>
+
+    <form asp-action="Sil" method="post" class="d-inline">
+        <input type="hidden" name="id" value="@Model.Id" />
+        <button type="submit" class="btn btn-danger">Sil</button>
+    </form>
+    <a asp-action="Detay" asp-route-id="@Model.Id" class="btn btn-secondary">İptal</a>
 </div>

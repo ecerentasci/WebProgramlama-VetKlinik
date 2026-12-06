@@ -1,0 +1,23 @@
+@model AsiKaydi
+
+@{
+    ViewData["Title"] = "Aşı Kaydı Ekle";
+}
+
+<div class="col-md-7">
+    <h2>@ViewBag.HayvanAdi — Aşı Kaydı Ekle</h2>
+
+    <form asp-action="AsiEkle" method="post">
+        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+        <input type="hidden" asp-for="EvcilHayvanId" />
+
+        <partial name="_AsiKaydiAlanlari" model="Model" />
+
+        <button type="submit" class="btn btn-primary">Kaydet</button>
+        <a asp-action="Hayvan" asp-route-id="@Model.EvcilHayvanId" class="btn btn-secondary">İptal</a>
+    </form>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

@@ -35,12 +35,6 @@ wwwroot/uploads/
 .DS_Store
 Thumbs.db
 
-# Project files
-.claude/
-CLAUDE.md
-claude-code-prompt.md
-PROMPT.md
-
 # Misc
 *.log
 .vscode/settings.json

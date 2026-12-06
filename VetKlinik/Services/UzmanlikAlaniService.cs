@@ -42,6 +42,10 @@ public class UzmanlikAlaniService : IUzmanlikAlaniService
         var uzmanlikAlani = await _context.UzmanlikAlanlari.FindAsync(id);
         if (uzmanlikAlani == null) return false;
 
+        // Bir hekime atanmış uzmanlık silinmez (bağlantıların sessizce silinmesini önler)
+        if (await _context.VeterinerUzmanliklar.AnyAsync(vu => vu.UzmanlikAlaniId == id))
+            return false;
+
         _context.UzmanlikAlanlari.Remove(uzmanlikAlani);
         await _context.SaveChangesAsync();
         return true;

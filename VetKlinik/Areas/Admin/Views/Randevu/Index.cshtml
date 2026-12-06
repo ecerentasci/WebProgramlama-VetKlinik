@@ -1,0 +1,80 @@
+@model List<Randevu>
+@using VetKlinik.Services
+
+@{
+    ViewData["Title"] = "Randevular";
+    int sayfa = ViewBag.Sayfa;
+    int toplamSayfa = ViewBag.ToplamSayfa;
+    string? arama = ViewBag.Arama;
+    RandevuDurumu? durum = ViewBag.Durum;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Randevular <small class="text-muted fs-6">(@ViewBag.Toplam kayıt)</small></h1>
+    <a asp-action="Ekle" class="btn btn-primary">Yeni Randevu</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-3">
+        <select name="durum" class="form-select">
+            <option value="">Tüm durumlar</option>
+            @foreach (var d in Enum.GetValues<RandevuDurumu>())
+            {
+                <option value="@d" selected="@(d == durum)">@RandevuDurumMakinesi.Ad(d)</option>
+            }
+        </select>
+    </div>
+    <div class="col-md-5">
+        <input type="text" name="arama" value="@arama" class="form-control" placeholder="Hayvan, sahip e-postası, veteriner veya hizmet ara" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Filtrele</button>
+        @if (durum.HasValue || !string.IsNullOrEmpty(arama))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        }
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>Tarih / Saat</th><th>Hayvan (Sahibi)</th><th>Hizmet</th><th>Veteriner</th><th>Ücret</th><th>Durum</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var r in Model)
+        {
+            <tr>
+                <td>@r.BaslangicZamani.ToString("dd.MM.yyyy HH:mm")</td>
+                <td>@r.EvcilHayvan.Ad <br /><small class="text-muted">@r.EvcilHayvan.Sahip.Email</small></td>
+                <td>@r.Hizmet.Ad</td>
+                <td>@r.Veteriner.TamAd</td>
+                <td>@r.Ucret.ToString("0.##") ₺</td>
+                <td><partial name="_RandevuDurumRozeti" model="r.Durum" /></td>
+                <td class="text-nowrap">
+                    <a asp-action="Detay" asp-route-id="@r.Id" class="btn btn-sm btn-info">Detay</a>
+                    <a asp-action="Duzenle" asp-route-id="@r.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                    <a asp-action="Sil" asp-route-id="@r.Id" class="btn btn-sm btn-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Kayıt bulunamadı.</p>
+}
+
+@if (toplamSayfa > 1)
+{
+    <nav>
+        <ul class="pagination">
+            @for (int i = 1; i <= toplamSayfa; i++)
+            {
+                <li class="page-item @(i == sayfa ? "active" : "")">
+                    <a class="page-link" asp-action="Index" asp-route-sayfa="@i" asp-route-arama="@arama" asp-route-durum="@durum">@i</a>
+                </li>
+            }
+        </ul>
+    </nav>
+}

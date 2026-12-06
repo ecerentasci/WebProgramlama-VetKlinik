@@ -1,0 +1,13 @@
+@model RandevuDurumu
+@using VetKlinik.Services
+@{
+    var renk = Model switch
+    {
+        RandevuDurumu.Bekliyor => "bg-warning text-dark",
+        RandevuDurumu.Onaylandi => "bg-primary",
+        RandevuDurumu.Tamamlandi => "bg-success",
+        RandevuDurumu.Reddedildi => "bg-danger",
+        _ => "bg-secondary"
+    };
+}
+<span class="badge @renk">@RandevuDurumMakinesi.Ad(Model)</span>

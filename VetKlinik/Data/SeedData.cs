@@ -97,9 +97,9 @@ public static class SeedData
             // Veteriner kullanıcıları ve hekim profilleri
             var veterinerKullanicilar = new[]
             {
-                ("vet1@clinic.com", "Dr. Ahmet", "Yılmaz", "0532 111 1111"),
-                ("vet2@clinic.com", "Dr. Ayşe", "Kaya", "0532 222 2222"),
-                ("vet3@clinic.com", "Dr. Mehmet", "Demir", "0532 333 3333")
+                ("vet1@clinic.com", "Ahmet", "Yılmaz", "0532 111 1111"),
+                ("vet2@clinic.com", "Ayşe", "Kaya", "0532 222 2222"),
+                ("vet3@clinic.com", "Mehmet", "Demir", "0532 333 3333")
             };
 
             var veterinerler = new List<Veteriner>();
@@ -134,6 +134,8 @@ public static class SeedData
                 veterinerler.Add(veteriner);
             }
             context.Veterinerler.AddRange(veterinerler);
+            // Hekim Id'leri müsaitlik ve hizmet kayıtlarında kullanılacağı için önce kaydedilir
+            await context.SaveChangesAsync();
 
             // Veteriner müsaitlikleri (Pazartesi-Cuma, 09:00-17:00)
             foreach (var vet in veterinerler)
@@ -201,7 +203,7 @@ public static class SeedData
                         Irk = "Poodle",
                         DogumTarihi = new DateTime(2022, 3, 15),
                         Kilo = 8.5m,
-                        Cinsiyet = Cinsiyet.Dişi,
+                        Cinsiyet = Cinsiyet.Disi,
                         OlusturulmaTarihi = DateTime.Now
                     },
                     new EvcilHayvan
@@ -212,70 +214,110 @@ public static class SeedData
                         Irk = "Tekir",
                         DogumTarihi = new DateTime(2021, 7, 20),
                         Kilo = 4.2m,
-                        Cinsiyet = ad == "Zeynep" ? Cinsiyet.Erkek : Cinsiyet.Dişi,
+                        Cinsiyet = ad == "Zeynep" ? Cinsiyet.Erkek : Cinsiyet.Disi,
                         OlusturulmaTarihi = DateTime.Now
                     }
                 };
                 context.EvcilHayvanlar.AddRange(hayvanlar);
                 await context.SaveChangesAsync();
 
-                // Her hayvan için aşı kayıtları
+                // Her hayvan için aşı kayıtları. Tarihler bugüne göre hesaplanır ki demoda
+                // her zaman bir yaklaşan, bir gecikmiş ve bir ileri tarihli aşı görünsün.
+                var bugun = DateTime.Today;
                 foreach (var hayvan in hayvanlar)
                 {
                     context.AsiKayitlari.Add(new AsiKaydi
                     {
                         EvcilHayvanId = hayvan.Id,
-                        AsiAdi = "5\'li Aşı",
-                        YapildigiTarih = new DateTime(2024, 11, 1),
-                        SonrakiDozTarihi = new DateTime(2025, 11, 1),
-                        Not = "Rutin aşılama"
+                        AsiAdi = "5'li Karma Aşı",
+                        YapildigiTarih = bugun.AddMonths(-11),
+                        SonrakiDozTarihi = bugun.AddDays(20), // yaklaşıyor
+                        Not = "Yıllık rapel",
+                        OlusturulmaTarihi = DateTime.Now
+                    });
+
+                    context.AsiKayitlari.Add(new AsiKaydi
+                    {
+                        EvcilHayvanId = hayvan.Id,
+                        AsiAdi = "İç Parazit",
+                        YapildigiTarih = bugun.AddMonths(-4),
+                        SonrakiDozTarihi = bugun.AddDays(-10), // gecikmiş
+                        Not = "3 ayda bir",
+                        OlusturulmaTarihi = DateTime.Now
                     });
 
                     context.AsiKayitlari.Add(new AsiKaydi
                     {
                         EvcilHayvanId = hayvan.Id,
                         AsiAdi = "Kuduz Aşısı",
-                        YapildigiTarih = new DateTime(2024, 10, 15),
-                        SonrakiDozTarihi = new DateTime(2027, 10, 15),
-                        Not = "Kuduz aşısı"
+                        YapildigiTarih = bugun.AddMonths(-2),
+                        SonrakiDozTarihi = bugun.AddMonths(10), // planlandı
+                        Not = "Zorunlu aşı",
+                        OlusturulmaTarihi = DateTime.Now
                     });
                 }
             }
 
-            // Örnek randevular
+            // Örnek randevular — tarihler bugüne göre hesaplanır, hafta sonuna denk gelenler kaydırılır.
+            // Demoda her durumdan randevu olsun: bekleyen, onaylı, geçmiş onaylı (tamamlanabilir),
+            // tamamlanmış (muayene notlu) ve reddedilmiş.
+            var bugunTarih = DateTime.Today;
+            var hizmetMuayene = context.Hizmetler.First(h => h.Ad == "Muayene");
+            var hizmetAsilama = context.Hizmetler.First(h => h.Ad == "Aşılama");
+            var hizmetDis = context.Hizmetler.First(h => h.Ad == "Diş Temizliği");
+            var vetAhmet = veterinerler[0];
+            var vetAyse = veterinerler[1];
+
+            var uyeZeynep = await userManager.FindByEmailAsync("uye1@clinic.com");
             var uyeEmre = await userManager.FindByEmailAsync("uye2@clinic.com");
-            if (uyeEmre != null)
+            var pamuk = context.EvcilHayvanlar.First(h => h.SahipId == uyeZeynep!.Id && h.Ad == "Pamuk");
+            var mavi = context.EvcilHayvanlar.First(h => h.SahipId == uyeZeynep!.Id && h.Ad == "Mavi");
+            var sari = context.EvcilHayvanlar.First(h => h.SahipId == uyeEmre!.Id && h.Ad == "Sarı");
+
+            Randevu YeniRandevu(EvcilHayvan hayvan, Veteriner vet, Hizmet hizmet, DateTime baslangic, RandevuDurumu durum) => new()
             {
-                var emreHayvan = context.EvcilHayvanlar.First(eh => eh.SahipId == uyeEmre.Id && eh.Ad == "Sarı");
-                var muayeneHizmeti = context.Hizmetler.First(h => h.Ad == "Muayene");
-                var veteriner = context.Veterinerler.First();
+                EvcilHayvanId = hayvan.Id,
+                VeterinererId = vet.Id,
+                HizmetId = hizmet.Id,
+                BaslangicZamani = baslangic,
+                BitisZamani = baslangic.AddMinutes(hizmet.SureDakika),
+                Ucret = hizmet.Ucret,
+                Durum = durum,
+                OlusturulmaTarihi = DateTime.Now
+            };
 
-                context.Randevular.Add(new Randevu
-                {
-                    EvcilHayvanId = emreHayvan.Id,
-                    VeterinererId = veteriner.Id,
-                    HizmetId = muayeneHizmeti.Id,
-                    BaslangicZamani = DateTime.Now.AddDays(2).Date.AddHours(10),
-                    BitisZamani = DateTime.Now.AddDays(2).Date.AddHours(10).AddMinutes(15),
-                    Ucret = muayeneHizmeti.Ucret,
-                    Durum = RandevuDurumu.Bekliyor,
-                    OlusturulmaTarihi = DateTime.Now
-                });
+            var tamamlanan = YeniRandevu(pamuk, vetAyse, hizmetMuayene, IsGunu(bugunTarih.AddDays(-14), -1).AddHours(11), RandevuDurumu.Tamamlandi);
+            tamamlanan.MuayeneNotu = new MuayeneNotu
+            {
+                VeterinererId = vetAyse.Id,
+                Teshis = "Hafif kulak enfeksiyonu",
+                Bulgular = "Sağ kulakta kızarıklık ve kaşıntı.",
+                Tedavi = "Kulak temizliği yapıldı.",
+                ReceteVeOneri = "Kulak damlası, günde 2 kez, 7 gün.",
+                KiloOlcumu = 8.5m,
+                OlusturulmaTarihi = DateTime.Now
+            };
 
-                context.Randevular.Add(new Randevu
-                {
-                    EvcilHayvanId = emreHayvan.Id,
-                    VeterinererId = veteriner.Id,
-                    HizmetId = context.Hizmetler.First(h => h.Ad == "Aşılama").Id,
-                    BaslangicZamani = DateTime.Now.AddDays(5).Date.AddHours(14),
-                    BitisZamani = DateTime.Now.AddDays(5).Date.AddHours(14).AddMinutes(15),
-                    Ucret = 200,
-                    Durum = RandevuDurumu.Onaylandı,
-                    OlusturulmaTarihi = DateTime.Now
-                });
-            }
+            var reddedilen = YeniRandevu(mavi, vetAyse, hizmetMuayene, IsGunu(bugunTarih.AddDays(4), 1).AddHours(9), RandevuDurumu.Reddedildi);
+            reddedilen.RedNedeni = "Hekim o gün kongrede, lütfen başka bir gün seçin.";
+
+            context.Randevular.AddRange(
+                tamamlanan,
+                reddedilen,
+                YeniRandevu(pamuk, vetAhmet, hizmetMuayene, IsGunu(bugunTarih.AddDays(-1), -1).AddHours(15), RandevuDurumu.Onaylandi),
+                YeniRandevu(mavi, vetAhmet, hizmetDis, IsGunu(bugunTarih.AddDays(3), 1).AddHours(11), RandevuDurumu.Bekliyor),
+                YeniRandevu(sari, vetAhmet, hizmetMuayene, IsGunu(bugunTarih.AddDays(2), 1).AddHours(10), RandevuDurumu.Bekliyor),
+                YeniRandevu(sari, vetAhmet, hizmetAsilama, IsGunu(bugunTarih.AddDays(5), 1).AddHours(14), RandevuDurumu.Onaylandi));
 
             await context.SaveChangesAsync();
         }
+    }
+
+    // Hafta sonuna denk gelen tarihi en yakın iş gününe kaydırır (yon: 1 ileri, -1 geri)
+    private static DateTime IsGunu(DateTime tarih, int yon)
+    {
+        while (tarih.DayOfWeek is DayOfWeek.Saturday or DayOfWeek.Sunday)
+            tarih = tarih.AddDays(yon);
+        return tarih.Date;
     }
 }

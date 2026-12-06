@@ -1,0 +1,13 @@
+@model EvcilHayvan
+
+@{
+    ViewData["Title"] = Model.Ad;
+    ViewData["Alan"] = "VeterinerPanel"; // aşı linkleri veteriner paneline gider, düzenle/sil gösterilmez
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h2 class="mb-0">@Model.Ad <small class="text-muted fs-6">Sahibi: @Model.Sahip.Ad @Model.Sahip.Soyad</small></h2>
+    <a asp-action="Randevular" class="btn btn-secondary">Randevularım</a>
+</div>
+
+<partial name="_EvcilHayvanDetay" model="Model" view-data="ViewData" />

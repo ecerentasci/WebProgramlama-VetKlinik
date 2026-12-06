@@ -1,0 +1,52 @@
+@model List<AsiKaydi>
+
+@{
+    ViewData["Title"] = "Aşı Kayıtları";
+    string? arama = ViewBag.Arama;
+}
+
+<div class="d-flex justify-content-between align-items-center mb-3">
+    <h1 class="mb-0">Aşı Kayıtları <small class="text-muted fs-6">(@Model.Count kayıt)</small></h1>
+    <a asp-action="Ekle" class="btn btn-primary">Yeni Aşı Kaydı</a>
+</div>
+
+<form method="get" class="row g-2 mb-3">
+    <div class="col-md-6">
+        <input type="text" name="arama" value="@arama" class="form-control" placeholder="Aşı adı veya hayvan adı ile ara" />
+    </div>
+    <div class="col-auto">
+        <button type="submit" class="btn btn-outline-primary">Ara</button>
+        @if (!string.IsNullOrEmpty(arama))
+        {
+            <a asp-action="Index" class="btn btn-outline-secondary">Temizle</a>
+        }
+    </div>
+</form>
+
+<table class="table table-striped align-middle">
+    <thead>
+        <tr><th>Hayvan</th><th>Sahibi</th><th>Aşı</th><th>Yapıldığı Tarih</th><th>Sonraki Doz</th><th>Durum</th><th></th></tr>
+    </thead>
+    <tbody>
+        @foreach (var a in Model)
+        {
+            <tr>
+                <td><a asp-controller="EvcilHayvan" asp-action="Detay" asp-route-id="@a.EvcilHayvanId">@a.EvcilHayvan.Ad</a></td>
+                <td>@a.EvcilHayvan.Sahip.Ad @a.EvcilHayvan.Sahip.Soyad</td>
+                <td>@a.AsiAdi</td>
+                <td>@a.YapildigiTarih.ToString("dd.MM.yyyy")</td>
+                <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
+                <td><partial name="_AsiDurumRozeti" model="a.SonrakiDozTarihi" /></td>
+                <td class="text-nowrap">
+                    <a asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                    <a asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-danger">Sil</a>
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>
+
+@if (!Model.Any())
+{
+    <p class="text-muted">Kayıt bulunamadı.</p>
+}

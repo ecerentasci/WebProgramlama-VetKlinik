@@ -33,7 +33,7 @@
                             {
                                 <small><strong>Irk:</strong> @hayvan.Irk</small><br />
                             }
-                            <small><strong>Cinsiyet:</strong> @hayvan.Cinsiyet</small><br />
+                            <small><strong>Cinsiyet:</strong> @(hayvan.Cinsiyet == Cinsiyet.Disi ? "Dişi" : "Erkek")</small><br />
                             @if (hayvan.Kilo.HasValue)
                             {
                                 <small><strong>Kilo:</strong> @hayvan.Kilo kg</small>

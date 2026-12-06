@@ -1,9 +1,21 @@
+using System.Globalization;
 using VetKlinik.Data;
 using VetKlinik.Services;
+using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.Identity;
 
 var builder = WebApplication.CreateBuilder(args);
+
+// Kültür sabitlenir: tarih/ay adları Türkçe, ondalık ayırıcı nokta.
+// Tarayıcıdaki <input type="number"> her zaman "3.5" gönderir; tr-TR varsayılanı bunu 35 okurdu.
+var kultur = (CultureInfo)CultureInfo.GetCultureInfo("tr-TR").Clone();
+kultur.NumberFormat.NumberDecimalSeparator = ".";
+kultur.NumberFormat.NumberGroupSeparator = ",";
+kultur.NumberFormat.CurrencyDecimalSeparator = ".";
+kultur.NumberFormat.CurrencyGroupSeparator = ",";
+CultureInfo.DefaultThreadCurrentCulture = kultur;
+CultureInfo.DefaultThreadCurrentUICulture = kultur;
 
 // EF Core ve SQLite
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -26,11 +38,14 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
 builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Giris";
-    options.AccessDeniedPath = "/Account/Erişim-Reddedildi";
+    options.AccessDeniedPath = "/Account/ErisimReddedildi";
 });
 
 // MVC + Swagger
-builder.Services.AddControllersWithViews();
+// Nullable açıkken MVC, "Klinik Klinik = null!" gibi navigation alanlarını gizlice zorunlu sayar
+// ve formlar sessizce reddedilir. Zorunluluk yalnızca açık [Required] attribute'larıyla belirlenir.
+builder.Services.AddControllersWithViews(options =>
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
@@ -42,6 +57,12 @@ builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IVeterinerMusaitlikService, VeterinerMusaitlikService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
+builder.Services.AddScoped<IFotografService, FotografService>();
+builder.Services.AddScoped<IUygunlukService, UygunlukService>();
+builder.Services.AddScoped<IRandevuService, RandevuService>();
+
+// "Şimdi"yi veren saat. Servisler DateTime.Now yerine bunu kullanır; testlerde sabit bir zaman verilir.
+builder.Services.AddSingleton(TimeProvider.System);
 
 // HttpContextAccessor
 builder.Services.AddHttpContextAccessor();
@@ -69,6 +90,13 @@ if (app.Environment.IsDevelopment())
     app.UseSwaggerUI();
 }
 
+app.UseRequestLocalization(new RequestLocalizationOptions
+{
+    DefaultRequestCulture = new RequestCulture(kultur),
+    SupportedCultures = [kultur],
+    SupportedUICultures = [kultur]
+});
+app.UseStatusCodePagesWithReExecute("/Durum/{0}");
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseStaticFiles();
@@ -77,15 +105,10 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
-app.MapRazorPages();
 
 app.MapControllerRoute(
     name: "admin",
     pattern: "{area:exists}/{controller=Dashboard}/{action=Index}/{id?}");
-
-app.MapControllerRoute(
-    name: "api",
-    pattern: "api/{controller}/{action=Index}/{id?}");
 
 app.MapControllerRoute(
     name: "default",

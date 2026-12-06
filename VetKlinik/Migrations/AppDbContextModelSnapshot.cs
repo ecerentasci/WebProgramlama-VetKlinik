@@ -226,12 +226,14 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("AsiAdi")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("EvcilHayvanId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Not")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<DateTime>("OlusturulmaTarihi")
@@ -258,6 +260,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("Cinsiyet")
@@ -270,6 +273,7 @@ namespace VetKlinik.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Irk")
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal?>("Kilo")
@@ -285,6 +289,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Tur")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -301,10 +306,12 @@ namespace VetKlinik.Migrations
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Aciklama")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Aktif")
@@ -335,16 +342,19 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Adres")
                         .IsRequired()
+                        .HasMaxLength(250)
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Aktif")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("Email")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Telefon")
@@ -424,7 +434,8 @@ namespace VetKlinik.Migrations
                         .ValueGeneratedOnAdd()
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("Bulguveya")
+                    b.Property<string>("Bulgular")
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal?>("KiloOlcumu")
@@ -437,13 +448,17 @@ namespace VetKlinik.Migrations
                     b.Property<int>("RandevuId")
                         .HasColumnType("INTEGER");
 
-                    b.Property<string>("ReçeteVeÖneri")
+                    b.Property<string>("ReceteVeOneri")
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Tedavi")
+                        .HasMaxLength(1000)
                         .HasColumnType("TEXT");
 
-                    b.Property<string>("Tesisler")
+                    b.Property<string>("Teshis")
+                        .IsRequired()
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("VeterinererId")
@@ -484,9 +499,11 @@ namespace VetKlinik.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("RedNedeni")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("SahipNotu")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<decimal>("Ucret")
@@ -515,6 +532,7 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");
@@ -530,9 +548,11 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Ad")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Biyografi")
+                        .HasMaxLength(500)
                         .HasColumnType("TEXT");
 
                     b.Property<int>("KlinikId")
@@ -540,12 +560,15 @@ namespace VetKlinik.Migrations
 
                     b.Property<string>("Soyad")
                         .IsRequired()
+                        .HasMaxLength(50)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Telefon")
+                        .HasMaxLength(15)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("Unvan")
+                        .HasMaxLength(100)
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UserId")

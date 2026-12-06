@@ -1,0 +1,27 @@
+@model IEnumerable<Hizmet>
+
+@{
+    ViewData["Title"] = "Hizmetlerimiz";
+}
+
+<div class="container mt-5">
+    <h1 class="mb-4">Hizmetlerimiz</h1>
+
+    <div class="row">
+        @foreach (var hizmet in Model)
+        {
+            <div class="col-md-6 col-lg-4 mb-4">
+                <div class="card h-100">
+                    <div class="card-body">
+                        <h5 class="card-title">@hizmet.Ad</h5>
+                        <p class="card-text text-muted">@hizmet.Aciklama</p>
+                    </div>
+                    <div class="card-footer d-flex justify-content-between">
+                        <span class="badge bg-secondary">@hizmet.SureDakika dk</span>
+                        <strong>₺@hizmet.Ucret.ToString("N2")</strong>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>

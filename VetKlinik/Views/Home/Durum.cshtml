@@ -1,0 +1,17 @@
+@{
+    int kod = ViewBag.Kod;
+    var (baslik, mesaj) = kod switch
+    {
+        404 => ("Sayfa Bulunamadı", "Aradığınız sayfa veya kayıt bulunamadı ya da size ait değil."),
+        403 => ("Erişim Reddedildi", "Bu sayfayı görüntülemek için yetkiniz bulunmuyor."),
+        _ => ("Bir Hata Oluştu", "İsteğiniz işlenirken bir sorun oluştu.")
+    };
+    ViewData["Title"] = baslik;
+}
+
+<div class="container mt-5 text-center">
+    <h1 class="display-4 text-danger">@kod</h1>
+    <h2 class="mb-3">@baslik</h2>
+    <p class="text-muted">@mesaj</p>
+    <a href="/" class="btn btn-primary">Ana Sayfaya Dön</a>
+</div>
