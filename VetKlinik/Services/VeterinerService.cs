@@ -34,6 +34,24 @@ public class VeterinerService : IVeterinerService
             .ToListAsync();
     }
 
+    public async Task<List<Veteriner>> AraAsync(string? uzmanlik, int? hizmetId, int? klinikId)
+    {
+        var sorgu = _context.Veterinerler
+            .Include(v => v.Klinik)
+            .Include(v => v.Uzmanliklar).ThenInclude(u => u.UzmanlikAlani)
+            .Include(v => v.Hizmetler).ThenInclude(h => h.Hizmet)
+            .AsQueryable();
+
+        if (!string.IsNullOrWhiteSpace(uzmanlik))
+            sorgu = sorgu.Where(v => v.Uzmanliklar.Any(u => u.UzmanlikAlani.Ad.Contains(uzmanlik)));
+        if (hizmetId.HasValue)
+            sorgu = sorgu.Where(v => v.Hizmetler.Any(h => h.HizmetId == hizmetId.Value));
+        if (klinikId.HasValue)
+            sorgu = sorgu.Where(v => v.KlinikId == klinikId.Value);
+
+        return await sorgu.OrderBy(v => v.Ad).ThenBy(v => v.Soyad).ToListAsync();
+    }
+
     public async Task<List<Veteriner>> GetByHizmetIdAsync(int hizmetId)
     {
         return await _context.Veterinerler

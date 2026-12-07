@@ -1,0 +1,244 @@
+# VetKlinik REST API örnek istekleri
+# VS Code: "REST Client" eklentisi ile her isteğin üstündeki "Send Request" bağlantısına tıklayın.
+# Visual Studio 2022 / Rider .http dosyalarını doğrudan çalıştırır.
+#
+# Önce uygulamayı başlatın (VetKlinik klasöründe: dotnet run).
+# Oturum çerezle tutulur: "giriş" isteğinden sonraki istekler o kullanıcıyla yapılır.
+# Seed hesapları (hepsinin şifresi: sau)
+#   Admin     : g231210085@sakarya.edu.tr
+#   Veteriner : vet1@clinic.com (Dr. Ahmet Yılmaz), vet2@clinic.com, vet3@clinic.com
+#   Üye       : uye1@clinic.com (Zeynep — hayvanları: 1 Pamuk, 2 Mavi)
+#               uye2@clinic.com (Emre — hayvanları: 3 Pamuk, 4 Sarı)
+
+@host = http://localhost:5104
+# Randevu denemeleri için gelecekteki bir iş günü (Pazartesi–Cuma) yazın
+@tarih = 2026-12-14
+
+############################################################
+# 1) Herkese açık uçlar (giriş gerekmez)
+############################################################
+
+### Aktif hizmetler
+GET {{host}}/api/hizmetler
+
+### Hekimler — filtresiz
+GET {{host}}/api/veterinerler
+
+### Hekimler — hizmete göre (3 = Kısırlaştırma; yalnızca Dr. Ahmet verir)
+GET {{host}}/api/veterinerler?hizmetId=3
+
+### Hekimler — uzmanlık adına göre
+GET {{host}}/api/veterinerler?uzmanlik=Cerrahi
+
+### Tek hekim
+GET {{host}}/api/veterinerler/1
+
+### Olmayan hekim → 404 ProblemDetails
+GET {{host}}/api/veterinerler/999
+
+### O gün o hizmet için boş saati olan hekimler ve saatleri
+GET {{host}}/api/uygunluk?hizmetId=1&tarih={{tarih}}
+
+### Aynı uç, şartnamedeki adresle
+GET {{host}}/api/veterinerler/uygun?hizmetId=1&tarih={{tarih}}
+
+### Zorunlu parametre eksik → 400 ValidationProblem
+GET {{host}}/api/uygunluk?hizmetId=1
+
+############################################################
+# 2) Oturum gerektiren uçlar — giriş yapmadan
+############################################################
+
+### Giriş yok → 401 (giriş sayfasına yönlendirme değil)
+GET {{host}}/api/randevular
+
+############################################################
+# 3) Üye (uye1) olarak
+############################################################
+
+### Giriş — çerez sonraki isteklerde kullanılır
+POST {{host}}/api/hesap/giris
+Content-Type: application/json
+
+{
+  "email": "uye1@clinic.com",
+  "sifre": "sau"
+}
+
+### Kim olarak giriş yaptım?
+GET {{host}}/api/hesap/ben
+
+### Hayvanlarım
+GET {{host}}/api/evcilhayvanlar
+
+### Pamuk'un (Id 1) aşı geçmişi ve yaklaşan aşıları
+GET {{host}}/api/evcilhayvanlar/1/asilar
+
+### Başkasının hayvanı (Sarı, Id 4 — uye2'nin) → 404
+GET {{host}}/api/evcilhayvanlar/4/asilar
+
+### Randevularım
+GET {{host}}/api/randevular
+
+### Randevularım — yalnızca bekleyenler
+GET {{host}}/api/randevular?durum=Bekliyor
+
+### Randevularım — tarih aralığı
+GET {{host}}/api/randevular?baslangic=2026-12-01&bitis=2026-12-31
+
+### Başkasının randevusu (Id 5, Sarı) → 404
+GET {{host}}/api/randevular/5
+
+### Yeni randevu → 201 Created + Location başlığı
+# @name yeniRandevu
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "{{tarih}}T14:00:00",
+  "sahipNotu": "Kontrol muayenesi"
+}
+
+### Aynı hekime aynı saat (başka hayvanla) → 409 Conflict + "En yakın boş saat ..."
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 2,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "{{tarih}}T14:00:00"
+}
+
+### Geçmiş zaman → 400
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "2020-01-06T10:00:00"
+}
+
+### Eksik alan → 400 ValidationProblem (alan bazında hatalar)
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 0,
+  "hizmetId": 1
+}
+
+### Başkasının hayvanına randevu (Sarı, Id 4) → 404
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 4,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "{{tarih}}T15:00:00"
+}
+
+### Az önce oluşturulan randevuyu iptal et → 204
+PUT {{host}}/api/randevular/{{yeniRandevu.response.body.$.id}}/durum
+Content-Type: application/json
+
+{
+  "durum": "IptalEdildi"
+}
+
+### Üye onaylayamaz (yalnızca hekim/Admin) → 404
+PUT {{host}}/api/randevular/4/durum
+Content-Type: application/json
+
+{
+  "durum": "Onaylandi"
+}
+
+### Üye raporu göremez → 403
+GET {{host}}/api/raporlar/hizmet-ozet
+
+### Çıkış
+POST {{host}}/api/hesap/cikis
+
+############################################################
+# 4) Veteriner (vet1 — Dr. Ahmet Yılmaz) olarak
+############################################################
+
+### Giriş
+POST {{host}}/api/hesap/giris
+Content-Type: application/json
+
+{
+  "email": "vet1@clinic.com",
+  "sifre": "sau"
+}
+
+### Bana alınmış bekleyen randevular
+GET {{host}}/api/randevular?durum=Bekliyor
+
+### Randevu 5'i onayla → 204
+PUT {{host}}/api/randevular/5/durum
+Content-Type: application/json
+
+{
+  "durum": "Onaylandi"
+}
+
+### Red nedeni boş → 400
+PUT {{host}}/api/randevular/4/durum
+Content-Type: application/json
+
+{
+  "durum": "Reddedildi"
+}
+
+### Başka hekimin randevusu (Id 1, Dr. Ayşe) → 404
+GET {{host}}/api/randevular/1
+
+### Veteriner randevu oluşturamaz → 403
+POST {{host}}/api/randevular
+Content-Type: application/json
+
+{
+  "evcilHayvanId": 1,
+  "hizmetId": 1,
+  "veterinerId": 1,
+  "baslangic": "{{tarih}}T16:00:00"
+}
+
+### Çıkış
+POST {{host}}/api/hesap/cikis
+
+############################################################
+# 5) Admin olarak
+############################################################
+
+### Giriş
+POST {{host}}/api/hesap/giris
+Content-Type: application/json
+
+{
+  "email": "g231210085@sakarya.edu.tr",
+  "sifre": "sau"
+}
+
+### Hizmet bazında randevu sayısı ve ciro — tüm zamanlar
+GET {{host}}/api/raporlar/hizmet-ozet
+
+### Hizmet raporu — tarih aralığı
+GET {{host}}/api/raporlar/hizmet-ozet?baslangic=2026-12-01&bitis=2026-12-31
+
+### Bitiş başlangıçtan önce → 400
+GET {{host}}/api/raporlar/hizmet-ozet?baslangic=2026-12-31&bitis=2026-12-01
+
+### Bütün randevular
+GET {{host}}/api/randevular
+
+### Çıkış
+POST {{host}}/api/hesap/cikis

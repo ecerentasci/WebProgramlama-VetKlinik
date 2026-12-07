@@ -5,6 +5,9 @@ namespace VetKlinik.Services;
 // Randevu oluşturma isteği. MVC formu, API DTO'su ve MCP aracı bu nesneye çevrilip servise verilir.
 public record RandevuTalebi(int EvcilHayvanId, int HizmetId, int VeterinerId, DateTime Baslangic, string? SahipNotu);
 
+// API ve MCP'deki randevu listesi filtreleri (hepsi isteğe bağlı)
+public record RandevuFiltresi(RandevuDurumu? Durum = null, DateTime? Baslangic = null, DateTime? Bitis = null);
+
 public interface IRandevuService
 {
     // Üye — yalnızca kendi hayvanlarının randevuları (IDOR koruması)
@@ -16,6 +19,11 @@ public interface IRandevuService
     Task<Veteriner?> GetVeterinerByUserIdAsync(string userId);
     Task<List<Randevu>> GetByVeterinerUserIdAsync(string userId);
     Task<Randevu?> GetByIdForVeterinerAsync(int id, string userId);
+
+    // Rol fark etmeksizin: kullanıcının görebildiği randevular.
+    // Üye → kendi hayvanlarının, Veteriner → kendisine alınmış, Admin → hepsi. (API ve MCP kullanır)
+    Task<List<Randevu>> FiltreleAsync(RandevuFiltresi filtre, string kullaniciId, bool adminMi);
+    Task<Randevu?> GetErisilebilirAsync(int id, string kullaniciId, bool adminMi);
 
     // Admin
     Task<(List<Randevu> Liste, int Toplam)> AraAsync(RandevuDurumu? durum, string? arama, int sayfa, int sayfaBoyutu);

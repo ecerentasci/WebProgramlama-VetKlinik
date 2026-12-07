@@ -111,6 +111,24 @@ public class UygunlukService : IUygunlukService
         return ServiceResult.Ok();
     }
 
+    public async Task<List<HekimUygunlugu>> UygunHekimlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? evcilHayvanId = null, int? haricRandevuId = null)
+    {
+        // Hizmeti veren hekimler (LINQ ile filtre); her biri için aynı saat hesabı yapılır
+        var hekimler = await _context.Veterinerler
+            .Where(v => v.Hizmetler.Any(h => h.HizmetId == hizmetId))
+            .Where(v => veterinerId == null || v.Id == veterinerId)
+            .OrderBy(v => v.Ad).ThenBy(v => v.Soyad)
+            .ToListAsync();
+
+        var sonuc = new List<HekimUygunlugu>();
+        foreach (var hekim in hekimler)
+        {
+            var saatler = await UygunSaatlerAsync(hekim.Id, hizmetId, tarih, evcilHayvanId, haricRandevuId);
+            if (saatler.Count > 0) sonuc.Add(new HekimUygunlugu(hekim.Id, hekim.TamAd, saatler));
+        }
+        return sonuc;
+    }
+
     public async Task<List<TimeOnly>> UygunSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId = null, int? haricRandevuId = null)
     {
         var hizmet = await _context.Hizmetler.FirstOrDefaultAsync(h => h.Id == hizmetId && h.Aktif);

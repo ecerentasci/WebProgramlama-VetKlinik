@@ -10,4 +10,10 @@ public interface IUygunlukService
 
     // Bir gün için alınabilecek başlangıç saatleri (15 dakikalık adımlarla)
     Task<List<TimeOnly>> UygunSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId = null, int? haricRandevuId = null);
+
+    // Bir gün ve hizmet için boş saati olan hekimler ve saatleri.
+    // veterinerId verilirse yalnızca o hekime bakılır (randevu sihirbazı bunu kullanır).
+    Task<List<HekimUygunlugu>> UygunHekimlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? evcilHayvanId = null, int? haricRandevuId = null);
 }
+
+public record HekimUygunlugu(int VeterinerId, string TamAd, List<TimeOnly> Saatler);

@@ -1,0 +1,50 @@
+@*
+    Hizmet bazında randevu sayısı / ciro tablosu ve grafiği.
+    Veri sunucuda değil tarayıcıda, REST API'den jQuery AJAX ile çekilir: GET /api/raporlar/hizmet-ozet
+    Kullanım: Admin Dashboard (filtresiz, tüm zamanlar) ve Admin Raporlar sayfası (tarih filtreli).
+    ViewData["Filtre"] = true → tarih filtresi formu gösterilir.
+*@
+@{ var filtreli = ViewData["Filtre"] as bool? == true; }
+
+<div id="hizmetRaporu" data-url="@Url.Content("~/api/raporlar/hizmet-ozet")">
+    @if (filtreli)
+    {
+        <form id="raporFiltre" class="row g-2 align-items-end mb-3">
+            <div class="col-auto">
+                <label for="raporBaslangic" class="form-label mb-0">Başlangıç</label>
+                <input type="date" id="raporBaslangic" class="form-control" />
+            </div>
+            <div class="col-auto">
+                <label for="raporBitis" class="form-label mb-0">Bitiş</label>
+                <input type="date" id="raporBitis" class="form-control" />
+            </div>
+            <div class="col-auto">
+                <button type="submit" class="btn btn-primary">Raporu Getir</button>
+                <button type="button" id="raporTemizle" class="btn btn-outline-secondary">Tüm Zamanlar</button>
+            </div>
+        </form>
+    }
+
+    <div id="raporBilgi" class="text-muted small mb-2">Rapor yükleniyor...</div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-3">
+            <table class="table table-sm table-striped align-middle mb-0">
+                <thead>
+                    <tr>
+                        <th>Hizmet</th>
+                        <th class="text-end">Toplam Randevu</th>
+                        <th class="text-end">Onaylı + Tamamlanan</th>
+                        <th class="text-end">Ciro</th>
+                    </tr>
+                </thead>
+                <tbody id="raporSatirlari"></tbody>
+                <tfoot class="fw-bold" id="raporToplam"></tfoot>
+            </table>
+            <div class="form-text">Ciroya yalnızca onaylanan ve tamamlanan randevular dahildir.</div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <canvas id="raporGrafigi" height="220"></canvas>
+        </div>
+    </div>
+</div>

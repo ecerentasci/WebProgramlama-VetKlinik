@@ -15,8 +15,8 @@
     @* Aynı sihirbaz betiği kullanılır; hayvan ve hizmet sabit olduğu için gizli alan.
        data-haric-randevu: randevunun kendi saati "dolu" sayılmasın *@
     <form asp-action="Duzenle" asp-route-id="@randevu.Id" method="post" id="randevuFormu"
-          data-veteriner-url="@Url.Action("Veterinerler", "Uygunluk", new { area = "" })"
-          data-saat-url="@Url.Action("Saatler", "Uygunluk", new { area = "" })"
+          data-veteriner-url="@Url.Content("~/api/veterinerler")"
+          data-saat-url="@Url.Content("~/api/uygunluk")"
           data-haric-randevu="@randevu.Id">
         <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
         <input type="hidden" asp-for="EvcilHayvanId" />

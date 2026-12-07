@@ -73,6 +73,36 @@ public class RandevuService : IRandevuService
         return await DetayliSorgu().FirstOrDefaultAsync(r => r.Id == id && r.Veteriner.UserId == userId);
     }
 
+    // ---------- Ortak (API / MCP) ----------
+
+    // Görme yetkisi: hayvanın sahibi veya randevunun hekimi (Admin hepsini görür)
+    private IQueryable<Randevu> ErisilebilirSorgu(string kullaniciId, bool adminMi)
+    {
+        var sorgu = DetayliSorgu();
+        if (!adminMi)
+            sorgu = sorgu.Where(r => r.EvcilHayvan.SahipId == kullaniciId || r.Veteriner.UserId == kullaniciId);
+        return sorgu;
+    }
+
+    public async Task<List<Randevu>> FiltreleAsync(RandevuFiltresi filtre, string kullaniciId, bool adminMi)
+    {
+        var sorgu = ErisilebilirSorgu(kullaniciId, adminMi);
+
+        if (filtre.Durum.HasValue)
+            sorgu = sorgu.Where(r => r.Durum == filtre.Durum.Value);
+        if (filtre.Baslangic.HasValue)
+            sorgu = sorgu.Where(r => r.BaslangicZamani >= filtre.Baslangic.Value.Date);
+        if (filtre.Bitis.HasValue)
+            sorgu = sorgu.Where(r => r.BaslangicZamani < filtre.Bitis.Value.Date.AddDays(1)); // bitiş günü dahil
+
+        return await sorgu.OrderBy(r => r.BaslangicZamani).ToListAsync();
+    }
+
+    public async Task<Randevu?> GetErisilebilirAsync(int id, string kullaniciId, bool adminMi)
+    {
+        return await ErisilebilirSorgu(kullaniciId, adminMi).FirstOrDefaultAsync(r => r.Id == id);
+    }
+
     // ---------- Admin ----------
 
     public async Task<(List<Randevu> Liste, int Toplam)> AraAsync(RandevuDurumu? durum, string? arama, int sayfa, int sayfaBoyutu)

@@ -152,15 +152,43 @@ public static class SeedData
                 }
             }
 
-            // Veteriner - Hizmet ilişkileri
-            foreach (var vet in veterinerler)
+            // Veteriner - Hizmet ilişkileri: her hekim her hizmeti vermez (API'de ?hizmetId= filtresi anlamlı olsun)
+            //   Ahmet  → hepsi
+            //   Ayşe   → kısırlaştırma hariç
+            //   Mehmet → muayene, aşılama, tıraş ve bakım
+            var hekimHizmetleri = new[]
             {
-                foreach (var hizmet in hizmetler)
+                hizmetler.Select(h => h.Ad).ToArray(),
+                hizmetler.Select(h => h.Ad).Where(a => a != "Kısırlaştırma").ToArray(),
+                new[] { "Muayene", "Aşılama", "Tıraş ve Bakım" }
+            };
+            for (int i = 0; i < veterinerler.Count; i++)
+            {
+                foreach (var hizmet in hizmetler.Where(h => hekimHizmetleri[i].Contains(h.Ad)))
                 {
                     context.VeterinerHizmetler.Add(new VeterinerHizmet
                     {
-                        VeterinererId = vet.Id,
+                        VeterinererId = veterinerler[i].Id,
                         HizmetId = hizmet.Id
+                    });
+                }
+            }
+
+            // Veteriner - Uzmanlık ilişkileri (API'de ?uzmanlik= filtresi)
+            var hekimUzmanliklari = new[]
+            {
+                new[] { "Küçük Hayvan", "Cerrahi" },
+                new[] { "Küçük Hayvan", "Dermatoloji" },
+                new[] { "Kardiyoloji" }
+            };
+            for (int i = 0; i < veterinerler.Count; i++)
+            {
+                foreach (var uzmanlik in uzmanliklar.Where(u => hekimUzmanliklari[i].Contains(u.Ad)))
+                {
+                    context.VeterinerUzmanliklar.Add(new VeterinerUzmanlik
+                    {
+                        VeterinererId = veterinerler[i].Id,
+                        UzmanlikAlaniId = uzmanlik.Id
                     });
                 }
             }
@@ -265,8 +293,11 @@ public static class SeedData
             var hizmetMuayene = context.Hizmetler.First(h => h.Ad == "Muayene");
             var hizmetAsilama = context.Hizmetler.First(h => h.Ad == "Aşılama");
             var hizmetDis = context.Hizmetler.First(h => h.Ad == "Diş Temizliği");
+            var hizmetKisirlastirma = context.Hizmetler.First(h => h.Ad == "Kısırlaştırma");
+            var hizmetTiras = context.Hizmetler.First(h => h.Ad == "Tıraş ve Bakım");
             var vetAhmet = veterinerler[0];
             var vetAyse = veterinerler[1];
+            var vetMehmet = veterinerler[2];
 
             var uyeZeynep = await userManager.FindByEmailAsync("uye1@clinic.com");
             var uyeEmre = await userManager.FindByEmailAsync("uye2@clinic.com");
@@ -307,7 +338,11 @@ public static class SeedData
                 YeniRandevu(pamuk, vetAhmet, hizmetMuayene, IsGunu(bugunTarih.AddDays(-1), -1).AddHours(15), RandevuDurumu.Onaylandi),
                 YeniRandevu(mavi, vetAhmet, hizmetDis, IsGunu(bugunTarih.AddDays(3), 1).AddHours(11), RandevuDurumu.Bekliyor),
                 YeniRandevu(sari, vetAhmet, hizmetMuayene, IsGunu(bugunTarih.AddDays(2), 1).AddHours(10), RandevuDurumu.Bekliyor),
-                YeniRandevu(sari, vetAhmet, hizmetAsilama, IsGunu(bugunTarih.AddDays(5), 1).AddHours(14), RandevuDurumu.Onaylandi));
+                YeniRandevu(sari, vetAhmet, hizmetAsilama, IsGunu(bugunTarih.AddDays(5), 1).AddHours(14), RandevuDurumu.Onaylandi),
+                // Geçmişte tamamlanmış randevular: hizmet raporunda (ciro grafiği) birden çok hizmet görünsün
+                YeniRandevu(sari, vetAhmet, hizmetKisirlastirma, IsGunu(bugunTarih.AddDays(-21), -1).AddHours(10), RandevuDurumu.Tamamlandi),
+                YeniRandevu(pamuk, vetAyse, hizmetDis, IsGunu(bugunTarih.AddDays(-28), -1).AddHours(13), RandevuDurumu.Tamamlandi),
+                YeniRandevu(mavi, vetMehmet, hizmetTiras, IsGunu(bugunTarih.AddDays(-7), -1).AddHours(16), RandevuDurumu.Tamamlandi));
 
             await context.SaveChangesAsync();
         }

@@ -1,4 +1,8 @@
 using System.Globalization;
+using System.Reflection;
+using System.Text.Json.Serialization;
+using Microsoft.AspNetCore.Authentication;
+using Microsoft.AspNetCore.Authentication.Cookies;
 using VetKlinik.Data;
 using VetKlinik.Services;
 using Microsoft.AspNetCore.Localization;
@@ -39,15 +43,36 @@ builder.Services.ConfigureApplicationCookie(options =>
 {
     options.LoginPath = "/Account/Giris";
     options.AccessDeniedPath = "/Account/ErisimReddedildi";
+
+    // /api isteklerinde giriş sayfasına yönlendirme (302) yerine 401 / 403 + ProblemDetails dönülür.
+    // Böylece jQuery ya da başka bir istemci HTML yerine anlamlı bir durum kodu alır.
+    options.Events.OnRedirectToLogin = context =>
+        ApiIsteginiYanitla(context, StatusCodes.Status401Unauthorized, "Bu işlem için giriş yapmanız gerekiyor.");
+    options.Events.OnRedirectToAccessDenied = context =>
+        ApiIsteginiYanitla(context, StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.");
 });
 
 // MVC + Swagger
 // Nullable açıkken MVC, "Klinik Klinik = null!" gibi navigation alanlarını gizlice zorunlu sayar
 // ve formlar sessizce reddedilir. Zorunluluk yalnızca açık [Required] attribute'larıyla belirlenir.
 builder.Services.AddControllersWithViews(options =>
-    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true);
+    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+    // API'de enum'lar sayı değil ad olarak yazılır/okunur: "Durum": "Bekliyor"
+    .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Hata cevapları RFC 7807 ProblemDetails biçiminde
+builder.Services.AddProblemDetails();
+
 builder.Services.AddEndpointsApiExplorer();
-builder.Services.AddSwaggerGen();
+builder.Services.AddSwaggerGen(options =>
+{
+    options.SwaggerDoc("v1", new() { Title = "VetKlinik API", Version = "v1", Description = "Veteriner Kliniği Randevu ve Hasta Takip Sistemi REST API" });
+    // Yalnızca /api uçları belgelenir (MVC sayfaları hariç)
+    options.DocInclusionPredicate((_, api) => api.RelativePath?.StartsWith("api/") == true);
+    // Controller'lardaki /// <summary> açıklamaları Swagger'da görünür
+    var xmlDosyasi = Path.Combine(AppContext.BaseDirectory, $"{Assembly.GetExecutingAssembly().GetName().Name}.xml");
+    if (File.Exists(xmlDosyasi)) options.IncludeXmlComments(xmlDosyasi);
+});
 
 // Services
 builder.Services.AddScoped<IKlinikService, KlinikService>();
@@ -60,6 +85,7 @@ builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IUygunlukService, UygunlukService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
+builder.Services.AddScoped<IRaporService, RaporService>();
 
 // "Şimdi"yi veren saat. Servisler DateTime.Now yerine bunu kullanır; testlerde sabit bir zaman verilir.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -96,7 +122,9 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = [kultur],
     SupportedUICultures = [kultur]
 });
-app.UseStatusCodePagesWithReExecute("/Durum/{0}");
+// Türkçe hata sayfaları yalnızca site için; /api cevapları JSON (ProblemDetails) kalır
+app.UseWhen(context => !ApiIstegiMi(context.Request),
+    site => site.UseStatusCodePagesWithReExecute("/Durum/{0}"));
 app.UseHttpsRedirection();
 app.UseRouting();
 app.UseStaticFiles();
@@ -116,3 +144,22 @@ app.MapControllerRoute(
     .WithStaticAssets();
 
 app.Run();
+
+static bool ApiIstegiMi(HttpRequest request) => request.Path.StartsWithSegments("/api");
+
+static async Task ApiIsteginiYanitla(RedirectContext<CookieAuthenticationOptions> context, int durumKodu, string baslik)
+{
+    if (!ApiIstegiMi(context.Request))
+    {
+        context.Response.Redirect(context.RedirectUri); // site sayfaları: eskisi gibi giriş sayfasına
+        return;
+    }
+
+    context.Response.StatusCode = durumKodu;
+    var problemDetails = context.HttpContext.RequestServices.GetRequiredService<IProblemDetailsService>();
+    await problemDetails.WriteAsync(new ProblemDetailsContext
+    {
+        HttpContext = context.HttpContext,
+        ProblemDetails = { Status = durumKodu, Title = baslik }
+    });
+}

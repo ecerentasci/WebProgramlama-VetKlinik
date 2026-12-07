@@ -5,6 +5,9 @@
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <UserSecretsId>VetKlinik-g231210085</UserSecretsId>
+    <!-- API açıklamaları (/// summary) Swagger'da gösterilsin; belgelenmemiş üyeler için uyarı verme -->
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NoWarn>$(NoWarn);1591</NoWarn>
   </PropertyGroup>
 
   <ItemGroup>

@@ -6,8 +6,8 @@
 *@
 
 <form method="post" id="randevuFormu" asp-antiforgery="true"
-      data-veteriner-url="@Url.Action("Veterinerler", "Uygunluk", new { area = "" })"
-      data-saat-url="@Url.Action("Saatler", "Uygunluk", new { area = "" })">
+      data-veteriner-url="@Url.Content("~/api/veterinerler")"
+      data-saat-url="@Url.Content("~/api/uygunluk")">
     <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
 
     <div class="mb-3">

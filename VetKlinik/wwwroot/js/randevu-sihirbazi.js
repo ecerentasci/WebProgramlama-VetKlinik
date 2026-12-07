@@ -1,5 +1,8 @@
 // Randevu sihirbazı: hizmet seçilince o hizmeti veren hekimler, hekim + tarih seçilince uygun saatler
-// jQuery AJAX ile sunucudan alınır. Kayıt sırasında sunucu bütün kuralları yeniden kontrol eder.
+// jQuery AJAX ile REST API'den alınır:
+//   GET /api/veterinerler?hizmetId=1                                → [{ id, tamAd, ... }]
+//   GET /api/uygunluk?hizmetId=1&tarih=2026-12-08&veterinerId=2     → [{ veterinerId, tamAd, saatler: ["09:00", ...] }]
+// Kayıt sırasında sunucu bütün kuralları yeniden kontrol eder.
 $(function () {
     var $form = $('#randevuFormu');
     if ($form.length === 0) return;
@@ -54,12 +57,14 @@ $(function () {
         }
 
         var parametreler = { veterinerId: veterinerId, hizmetId: $hizmet.val(), tarih: tarih };
-        if ($hayvan.val() && $hayvan.val() !== '0') parametreler.hayvanId = $hayvan.val();
+        if ($hayvan.val() && $hayvan.val() !== '0') parametreler.evcilHayvanId = $hayvan.val();
         if (haricRandevuId) parametreler.haricRandevuId = haricRandevuId;
 
         $bilgi.text('Uygun saatler yükleniyor...');
         $.getJSON(saatUrl, parametreler)
-            .done(function (saatler) {
+            .done(function (hekimler) {
+                // Hekim filtresi verildiği için en fazla bir kayıt döner; boş saat yoksa liste boştur
+                var saatler = hekimler.length > 0 ? hekimler[0].saatler : [];
                 if (saatler.length === 0) {
                     $bilgi.text('Bu tarihte uygun saat yok (klinik kapalı, hekim çalışmıyor ya da tüm saatler dolu). Başka bir gün deneyin.');
                     return;
@@ -83,7 +88,7 @@ $(function () {
             .done(function (liste) {
                 $veteriner.empty().append('<option value="0">-- Veteriner seçin --</option>');
                 $.each(liste, function (_, v) {
-                    $('<option></option>').val(v.id).text(v.ad).appendTo($veteriner);
+                    $('<option></option>').val(v.id).text(v.tamAd).appendTo($veteriner);
                 });
                 if (seciliVeteriner && seciliVeteriner !== '0') { $veteriner.val(seciliVeteriner); seciliVeteriner = null; }
                 saatleriYukle();
