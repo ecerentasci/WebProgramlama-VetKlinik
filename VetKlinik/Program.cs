@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Services;
 using Microsoft.AspNetCore.Localization;
 using Microsoft.EntityFrameworkCore;
@@ -52,6 +53,21 @@ builder.Services.ConfigureApplicationCookie(options =>
         ApiIsteginiYanitla(context, StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.");
 });
 
+// MCP kimlik doğrulaması: "McpToken" şeması (Authorization: Bearer vk_...).
+// Varsayılan şema Identity çerezi olarak kalır; bu şema yalnızca "Mcp" policy'sinde kullanılır.
+builder.Services.AddAuthentication()
+    .AddScheme<AuthenticationSchemeOptions, McpTokenAuthenticationHandler>(McpTokenAuthenticationHandler.SemaAdi, null);
+builder.Services.AddAuthorization(options =>
+    options.AddPolicy("Mcp", policy => policy
+        .AddAuthenticationSchemes(McpTokenAuthenticationHandler.SemaAdi) // çerez /mcp için geçerli değil
+        .RequireAuthenticatedUser()));
+
+// MCP sunucusu (Streamable HTTP). Stateless: her istek bağımsızdır, kimlik her istekte anahtardan doğrulanır.
+builder.Services.AddMcpServer(options =>
+        options.ServerInfo = new() { Name = "VetKlinik", Version = "1.0.0" })
+    .WithHttpTransport(options => options.Stateless = true)
+    .WithTools<VetKlinikAraclari>();
+
 // MVC + Swagger
 // Nullable açıkken MVC, "Klinik Klinik = null!" gibi navigation alanlarını gizlice zorunlu sayar
 // ve formlar sessizce reddedilir. Zorunluluk yalnızca açık [Required] attribute'larıyla belirlenir.
@@ -86,6 +102,7 @@ builder.Services.AddScoped<IFotografService, FotografService>();
 builder.Services.AddScoped<IUygunlukService, UygunlukService>();
 builder.Services.AddScoped<IRandevuService, RandevuService>();
 builder.Services.AddScoped<IRaporService, RaporService>();
+builder.Services.AddScoped<IMcpAnahtarService, McpAnahtarService>();
 
 // "Şimdi"yi veren saat. Servisler DateTime.Now yerine bunu kullanır; testlerde sabit bir zaman verilir.
 builder.Services.AddSingleton(TimeProvider.System);
@@ -122,7 +139,7 @@ app.UseRequestLocalization(new RequestLocalizationOptions
     SupportedCultures = [kultur],
     SupportedUICultures = [kultur]
 });
-// Türkçe hata sayfaları yalnızca site için; /api cevapları JSON (ProblemDetails) kalır
+// Türkçe hata sayfaları yalnızca site için; /api ve /mcp cevapları HTML sayfaya çevrilmez
 app.UseWhen(context => !ApiIstegiMi(context.Request),
     site => site.UseStatusCodePagesWithReExecute("/Durum/{0}"));
 app.UseHttpsRedirection();
@@ -133,6 +150,9 @@ app.UseAuthentication();
 app.UseAuthorization();
 
 app.MapStaticAssets();
+
+// MCP ucu: yalnızca geçerli MCP erişim anahtarıyla (yoksa 401)
+app.MapMcp("/mcp").RequireAuthorization("Mcp");
 
 app.MapControllerRoute(
     name: "admin",
@@ -145,7 +165,8 @@ app.MapControllerRoute(
 
 app.Run();
 
-static bool ApiIstegiMi(HttpRequest request) => request.Path.StartsWithSegments("/api");
+static bool ApiIstegiMi(HttpRequest request) =>
+    request.Path.StartsWithSegments("/api") || request.Path.StartsWithSegments("/mcp");
 
 static async Task ApiIsteginiYanitla(RedirectContext<CookieAuthenticationOptions> context, int durumKodu, string baslik)
 {

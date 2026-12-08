@@ -1,0 +1,151 @@
+@model ProfilViewModel
+@using VetKlinik.Models.Entities
+@{
+    ViewData["Title"] = "Profilim";
+    var anahtarlar = (List<McpErisimAnahtari>)ViewBag.Anahtarlar;
+    var yeniAnahtar = TempData["YeniAnahtar"] as string;
+    string mcpAdresi = ViewBag.McpAdresi;
+}
+
+<div class="container mt-4">
+    <h1 class="mb-4">Profilim</h1>
+
+    <div class="row">
+        <div class="col-lg-5 mb-4">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">Bilgilerim</h5></div>
+                <div class="card-body">
+                    <form asp-action="Index" method="post">
+                        <div asp-validation-summary="ModelOnly" class="alert alert-danger"></div>
+                        <div class="mb-3">
+                            <label asp-for="Email" class="form-label"></label>
+                            <input asp-for="Email" class="form-control" readonly />
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Ad" class="form-label"></label>
+                            <input asp-for="Ad" class="form-control" />
+                            <span asp-validation-for="Ad" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Soyad" class="form-label"></label>
+                            <input asp-for="Soyad" class="form-control" />
+                            <span asp-validation-for="Soyad" class="text-danger"></span>
+                        </div>
+                        <div class="mb-3">
+                            <label asp-for="Telefon" class="form-label"></label>
+                            <input asp-for="Telefon" class="form-control" />
+                            <span asp-validation-for="Telefon" class="text-danger"></span>
+                        </div>
+                        <button type="submit" class="btn btn-primary">Kaydet</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-7 mb-4" id="mcp">
+            <div class="card">
+                <div class="card-header"><h5 class="mb-0">MCP Erişim Anahtarı</h5></div>
+                <div class="card-body">
+                    @if (!(bool)ViewBag.AnahtarKullanabilir)
+                    {
+                        <p class="text-muted mb-0">MCP erişim anahtarları üye ve veteriner hesapları içindir.</p>
+                    }
+                    else
+                    {
+                        <p>
+                            Bir asistan uygulamasını (MCP istemcisi: MCP Inspector, VS Code vb.) hesabınıza bağlamak için anahtar oluşturun.
+                            Asistan bu anahtarla yalnızca <strong>sizin</strong> hayvanlarınızı, aşılarınızı ve randevularınızı görebilir,
+                            sizin adınıza randevu talebi oluşturabilir.
+                        </p>
+
+                        @if (yeniAnahtar != null)
+                        {
+                            <div class="alert alert-warning">
+                                <strong>Anahtarınız oluşturuldu.</strong> Şimdi kopyalayın: güvenlik için yalnızca bu kez gösterilir,
+                                kaybederseniz iptal edip yenisini oluşturmanız gerekir.
+                                <div class="input-group mt-2">
+                                    <input id="yeniAnahtar" class="form-control font-monospace" value="@yeniAnahtar" readonly />
+                                    <button type="button" class="btn btn-outline-dark" id="anahtarKopyala">Kopyala</button>
+                                </div>
+                            </div>
+                        }
+
+                        <form asp-action="AnahtarOlustur" method="post" class="row g-2 align-items-end mb-3">
+                            <div class="col">
+                                <label for="anahtarAdi" class="form-label mb-0">Anahtar adı</label>
+                                <input id="anahtarAdi" name="anahtarAdi" class="form-control" maxlength="50" required placeholder="ör. Dizüstü - VS Code" />
+                            </div>
+                            <div class="col-auto">
+                                <button type="submit" class="btn btn-success">Anahtar Oluştur</button>
+                            </div>
+                        </form>
+
+                        @if (anahtarlar.Any())
+                        {
+                            <table class="table table-sm align-middle">
+                                <thead><tr><th>Ad</th><th>Anahtar</th><th>Oluşturulma</th><th>Son kullanım</th><th>Durum</th><th></th></tr></thead>
+                                <tbody>
+                                    @foreach (var a in anahtarlar)
+                                    {
+                                        <tr>
+                                            <td>@a.Ad</td>
+                                            <td class="font-monospace">@a.Onek…</td>
+                                            <td>@a.OlusturulmaTarihi.ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td>@(a.SonKullanilmaTarihi?.ToString("dd.MM.yyyy HH:mm") ?? "—")</td>
+                                            <td>
+                                                @if (a.IptalEdildi) { <span class="badge bg-secondary">İptal edildi</span> }
+                                                else { <span class="badge bg-success">Aktif</span> }
+                                            </td>
+                                            <td>
+                                                @if (!a.IptalEdildi)
+                                                {
+                                                    <form asp-action="AnahtarIptal" asp-route-id="@a.Id" method="post"
+                                                          onsubmit="return confirm('Bu anahtar iptal edilsin mi? Bu anahtarı kullanan istemciler bağlanamaz.');">
+                                                        <button type="submit" class="btn btn-sm btn-outline-danger">İptal Et</button>
+                                                    </form>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        }
+                        else
+                        {
+                            <p class="text-muted">Henüz anahtarınız yok.</p>
+                        }
+
+                        <h6 class="mt-3">Bağlantı bilgileri</h6>
+                        <ul class="small">
+                            <li>Adres (Streamable HTTP): <code>@mcpAdresi</code></li>
+                            <li>Başlık: <code>Authorization: Bearer &lt;ANAHTARINIZ&gt;</code></li>
+                            <li>Araçlar: hizmetleri_listele, hayvanlarim, uygun_saatler, asi_takvimi, randevularim, randevu_olustur, randevu_iptal</li>
+                        </ul>
+                        <p class="small mb-1">VS Code (<code>.vscode/mcp.json</code>) örneği:</p>
+<pre class="bg-light border rounded p-2 small mb-0"><code>{
+  "servers": {
+    "vetklinik": {
+      "type": "http",
+      "url": "@mcpAdresi",
+      "headers": { "Authorization": "Bearer &lt;ANAHTARINIZ&gt;" }
+    }
+  }
+}</code></pre>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+    <script>
+        $('#anahtarKopyala').on('click', function () {
+            var $alan = $('#yeniAnahtar');
+            navigator.clipboard.writeText($alan.val()).then(function () {
+                $('#anahtarKopyala').text('Kopyalandı');
+            });
+        });
+    </script>
+}

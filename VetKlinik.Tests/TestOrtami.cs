@@ -1,6 +1,9 @@
+using System.Security.Claims;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Data.Sqlite;
 using Microsoft.EntityFrameworkCore;
 using VetKlinik.Data;
+using VetKlinik.Mcp;
 using VetKlinik.Models.Entities;
 using VetKlinik.Services;
 
@@ -36,6 +39,8 @@ public sealed class TestOrtami : IDisposable
     public AppDbContext Context { get; }
     public UygunlukService Uygunluk { get; }
     public RandevuService Randevular { get; }
+    public McpAnahtarService McpAnahtarlari { get; }
+    public SabitSaat Saat { get; }
 
     public int VetAli { get; private set; }
     public int VetCan { get; private set; }
@@ -56,9 +61,10 @@ public sealed class TestOrtami : IDisposable
         Context.Database.EnsureCreated();
         OrnekVeri();
 
-        var saat = new SabitSaat(Simdi);
-        Uygunluk = new UygunlukService(Context, saat);
-        Randevular = new RandevuService(Context, Uygunluk, saat);
+        Saat = new SabitSaat(Simdi);
+        Uygunluk = new UygunlukService(Context, Saat);
+        Randevular = new RandevuService(Context, Uygunluk, Saat);
+        McpAnahtarlari = new McpAnahtarService(Context, Saat);
     }
 
     private void OrnekVeri()
@@ -115,6 +121,14 @@ public sealed class TestOrtami : IDisposable
         Context.Randevular.Add(randevu);
         Context.SaveChanges();
         return randevu;
+    }
+
+    // MCP araçlarını, McpToken ile doğrulanmış bir kullanıcının isteğiymiş gibi kurar
+    public VetKlinikAraclari Araclar(string kullaniciId, string rol = "Uye")
+    {
+        var kimlik = new ClaimsIdentity([new Claim(ClaimTypes.NameIdentifier, kullaniciId), new Claim(ClaimTypes.Role, rol)], "McpToken");
+        var erisim = new HttpContextAccessor { HttpContext = new DefaultHttpContext { User = new ClaimsPrincipal(kimlik) } };
+        return new VetKlinikAraclari(erisim, new HizmetService(Context), new EvcilHayvanService(Context), Uygunluk, Randevular, Saat);
     }
 
     public void Dispose()

@@ -150,6 +150,9 @@ public class AppDbContext : IdentityDbContext<AppUser>
             .WithMany()
             .HasForeignKey(ma => ma.UserId)
             .OnDelete(DeleteBehavior.Cascade);
+        modelBuilder.Entity<McpErisimAnahtari>()
+            .HasIndex(ma => ma.Hash)
+            .IsUnique();
 
         // Decimal hassasiyeti
         modelBuilder.Entity<Hizmet>()
