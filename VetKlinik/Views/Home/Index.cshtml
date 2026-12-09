@@ -1,75 +1,92 @@
-﻿@{
+@{
     ViewData["Title"] = "Ana Sayfa";
+    var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
+    var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
 }
 
-<div class="jumbotron bg-light py-5 rounded-lg">
-    <div class="container">
-        <h1 class="display-4 text-primary">🐾 Veteriner Kliniği</h1>
-        <p class="lead text-muted">Evcil Hayvanlarınızın Sağlığı Bizim Önceliğimiz</p>
-        <hr class="my-4">
-        <p>Profesyonel veteriner hizmetleriyle evcil hayvanınızın sağlığını koruyoruz. Muayene, aşılama, tedavi ve daha fazlası...</p>
-        <a class="btn btn-primary btn-lg me-2" href="#" role="button">Randevu Al</a>
-        <a class="btn btn-outline-primary btn-lg" href="#" role="button">Hizmetlerimiz</a>
+<section class="hero p-4 p-md-5 mb-5">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <h1 class="display-5 fw-bold text-primary"><i class="bi bi-heart-pulse-fill"></i> Veteriner Kliniği</h1>
+            <p class="lead text-muted">Evcil hayvanlarınızın sağlığı bizim önceliğimiz.</p>
+            <p>Uygun saati görün, randevunuzu birkaç adımda alın; aşı takvimini ve muayene geçmişini tek yerden takip edin.</p>
+            <a class="btn btn-primary btn-lg me-2" asp-controller="Randevu" asp-action="Al"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
+            <a class="btn btn-outline-primary btn-lg" asp-action="Hizmetler"><i class="bi bi-clipboard2-pulse"></i> Hizmetlerimiz</a>
+        </div>
+        <div class="col-lg-4 d-none d-lg-block text-center">
+            <i class="bi bi-heart-pulse text-primary" style="font-size: 9rem; opacity: .25;"></i>
+        </div>
     </div>
-</div>
+</section>
 
-<div class="container mt-5 mb-5">
+<section class="row text-center mb-5">
+    <div class="col-md-4 mb-3">
+        <div class="ikon-daire mb-2"><i class="bi bi-calendar2-check"></i></div>
+        <h5>Online Randevu</h5>
+        <p class="text-muted small">Hekimin boş saatleri anında listelenir; çakışan saat seçilemez.</p>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="ikon-daire mb-2"><i class="bi bi-shield-plus"></i></div>
+        <h5>Aşı Takibi</h5>
+        <p class="text-muted small">Yaklaşan ve geciken aşılar hayvanınızın sayfasında renkli uyarılarla görünür.</p>
+    </div>
+    <div class="col-md-4 mb-3">
+        <div class="ikon-daire mb-2"><i class="bi bi-journal-medical"></i></div>
+        <h5>Muayene Geçmişi</h5>
+        <p class="text-muted small">Teşhis, tedavi ve reçete notları her muayeneden sonra kaydedilir.</p>
+    </div>
+</section>
+
+<section class="mb-5">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 mb-0">Hizmetlerimiz</h2>
+        <a asp-action="Hizmetler" class="small">Tümünü gör</a>
+    </div>
     <div class="row">
-        <div class="col-md-4 mb-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">👨‍⚕️ Tecrübeli Veterinerler</h5>
-                    <p class="card-text">Alanında uzman, yakın takip eden veteriner hekimlerimiz.</p>
+        @foreach (var h in hizmetler)
+        {
+            <div class="col-sm-6 col-lg-4 mb-3">
+                <div class="card h-100 kart-hover">
+                    <div class="card-body">
+                        <h5 class="card-title"><i class="bi bi-clipboard2-pulse text-primary"></i> @h.Ad</h5>
+                        <p class="card-text text-muted small">@h.Aciklama</p>
+                    </div>
+                    <div class="card-footer bg-transparent d-flex justify-content-between small">
+                        <span><i class="bi bi-clock"></i> @h.SureDakika dk</span>
+                        <span class="fw-bold">@h.Ucret.ToString("0.##") ₺</span>
+                    </div>
                 </div>
             </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">🏥 Modern Tesisat</h5>
-                    <p class="card-text">En son teknoloji ile donatılmış kliniğimiz.</p>
-                </div>
-            </div>
-        </div>
-        <div class="col-md-4 mb-4">
-            <div class="card text-center">
-                <div class="card-body">
-                    <h5 class="card-title">💙 Sevgi ve Dikkat</h5>
-                    <p class="card-text">Her hasta bizim için önemli ve değerlidir.</p>
-                </div>
-            </div>
-        </div>
+        }
+        @if (!hizmetler.Any()) { <p class="text-muted">Henüz hizmet eklenmemiş.</p> }
     </div>
-</div>
+</section>
 
-<div class="bg-light py-5">
-    <div class="container">
-        <h2 class="text-center mb-4">Hizmetlerimiz</h2>
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <div class="list-group-item">
-                    <h5>✓ Sağlık Muayenesi</h5>
-                    <p class="text-muted">Rutin ve acil muayeneler</p>
-                </div>
-            </div>
-            <div class="col-md-6 mb-3">
-                <div class="list-group-item">
-                    <h5>✓ Aşılama</h5>
-                    <p class="text-muted">Koruyucu aşılar ve aşı takvimi takibi</p>
-                </div>
-            </div>
-            <div class="col-md-6 mb-3">
-                <div class="list-group-item">
-                    <h5>✓ Cerrahi Operasyonlar</h5>
-                    <p class="text-muted">Kısırlaştırma, diş çekimi, üroloji</p>
-                </div>
-            </div>
-            <div class="col-md-6 mb-3">
-                <div class="list-group-item">
-                    <h5>✓ Diş Bakımı</h5>
-                    <p class="text-muted">Diş temizliği ve sağlığı</p>
-                </div>
-            </div>
-        </div>
+<section class="mb-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="h3 mb-0">Veteriner Hekimlerimiz</h2>
+        <a asp-action="Veterinerler" class="small">Tümünü gör</a>
     </div>
-</div>
+    <div class="row">
+        @foreach (var v in veterinerler)
+        {
+            <div class="col-sm-6 col-lg-4 mb-3">
+                <div class="card h-100 kart-hover">
+                    <div class="card-body">
+                        <div class="d-flex align-items-center mb-2">
+                            <div class="ikon-daire me-2"><i class="bi bi-person-badge"></i></div>
+                            <div>
+                                <h5 class="card-title mb-0">@v.TamAd</h5>
+                                <small class="text-muted">@v.Klinik.Ad</small>
+                            </div>
+                        </div>
+                        <div>
+                            @foreach (var u in v.Uzmanliklar) { <span class="badge bg-info text-dark me-1">@u.UzmanlikAlani.Ad</span> }
+                        </div>
+                        <p class="small text-muted mt-2 mb-0">@string.Join(", ", v.Hizmetler.Select(x => x.Hizmet.Ad))</p>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>

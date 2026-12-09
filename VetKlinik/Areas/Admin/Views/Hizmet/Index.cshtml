@@ -29,6 +29,7 @@
                     <td>₺@hizmet.Ucret</td>
                     <td>@(hizmet.Aktif ? "Evet" : "Hayır")</td>
                     <td>
+                        <a href="@Url.Action("Detay", new { hizmet.Id })" class="btn btn-sm btn-outline-info">Detay</a>
                         <a href="@Url.Action("Duzenle", new { hizmet.Id })" class="btn btn-sm btn-warning">Düzenle</a>
                         <a href="@Url.Action("Sil", new { hizmet.Id })" class="btn btn-sm btn-danger">Sil</a>
                     </td>

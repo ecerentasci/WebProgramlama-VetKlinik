@@ -31,6 +31,7 @@
                     <td>@klinik.Email</td>
                     <td>@(klinik.Aktif ? "Aktif" : "Pasif")</td>
                     <td>
+                        <a href="@Url.Action("Detay", new { klinik.Id })" class="btn btn-sm btn-outline-info">Detay</a>
                         <a href="@Url.Action("Duzenle", new { klinik.Id })" class="btn btn-sm btn-warning">Düzenle</a>
                         <a href="@Url.Action("Index", "KlinikCalismaSaati", new { klinikId = klinik.Id })" class="btn btn-sm btn-info">Çalışma Saatleri</a>
                         <a href="@Url.Action("Sil", new { klinik.Id })" class="btn btn-sm btn-danger">Sil</a>

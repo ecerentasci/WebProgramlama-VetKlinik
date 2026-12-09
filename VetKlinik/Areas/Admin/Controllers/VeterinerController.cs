@@ -35,6 +35,13 @@ public class VeterinerController : Controller
         return View(veterinerler);
     }
 
+    public async Task<IActionResult> Detay(int id)
+    {
+        var kayit = await _veterinerService.GetByIdAsync(id);
+        if (kayit == null) return NotFound();
+        return View(kayit);
+    }
+
     public async Task<IActionResult> Ekle()
     {
         ViewBag.Klinikler = await _context.Klinikler.ToListAsync();
@@ -107,6 +114,7 @@ public class VeterinerController : Controller
                 }
 
                 await _context.SaveChangesAsync();
+                TempData["Basari"] = $"{veteriner.TamAd} eklendi.";
                 return RedirectToAction(nameof(Index));
             }
             else
@@ -185,6 +193,7 @@ public class VeterinerController : Controller
             }
 
             await _context.SaveChangesAsync();
+            TempData["Basari"] = $"{veteriner.TamAd} güncellendi.";
             return RedirectToAction(nameof(Index));
         }
 
@@ -212,6 +221,7 @@ public class VeterinerController : Controller
             var veteriner = await _veterinerService.GetByIdAsync(id);
             return View(veteriner);
         }
+        TempData["Basari"] = "Veteriner silindi.";
         return RedirectToAction(nameof(Index));
     }
 
@@ -247,6 +257,7 @@ public class VeterinerController : Controller
         try
         {
             await _musaitlikService.CreateAsync(musaitlik);
+            TempData["Basari"] = "Müsaitlik eklendi.";
             return RedirectToAction(nameof(Musaitlik), new { veterinerId });
         }
         catch (ArgumentException ex)
@@ -283,6 +294,7 @@ public class VeterinerController : Controller
         try
         {
             await _musaitlikService.UpdateAsync(musaitlik);
+            TempData["Basari"] = "Müsaitlik güncellendi.";
             return RedirectToAction(nameof(Musaitlik), new { veterinerId });
         }
         catch (ArgumentException ex)
@@ -311,6 +323,7 @@ public class VeterinerController : Controller
     public async Task<IActionResult> MusaitlikSilOnayla(int id, int veterinerId)
     {
         await _musaitlikService.DeleteAsync(id);
+        TempData["Basari"] = "Müsaitlik silindi.";
         return RedirectToAction(nameof(Musaitlik), new { veterinerId });
     }
 }

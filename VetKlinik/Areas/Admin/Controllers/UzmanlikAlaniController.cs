@@ -34,6 +34,7 @@ public class UzmanlikAlaniController : Controller
         if (ModelState.IsValid)
         {
             await _service.CreateAsync(uzmanlikAlani);
+            TempData["Basari"] = $"{uzmanlikAlani.Ad} eklendi.";
             return RedirectToAction(nameof(Index));
         }
         return View(uzmanlikAlani);
@@ -55,6 +56,7 @@ public class UzmanlikAlaniController : Controller
         if (ModelState.IsValid)
         {
             await _service.UpdateAsync(uzmanlikAlani);
+            TempData["Basari"] = $"{uzmanlikAlani.Ad} güncellendi.";
             return RedirectToAction(nameof(Index));
         }
         return View(uzmanlikAlani);
@@ -78,6 +80,7 @@ public class UzmanlikAlaniController : Controller
             var uzmanlikAlani = await _service.GetByIdAsync(id);
             return View(uzmanlikAlani);
         }
+        TempData["Basari"] = "Uzmanlık alanı silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

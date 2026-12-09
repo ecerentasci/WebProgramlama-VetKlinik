@@ -1,4 +1,8 @@
-﻿// Please see documentation at https://learn.microsoft.com/aspnet/core/client-side/bundling-and-minification
-// for details on configuring this project to bundle and minify static web assets.
-
-// Write your JavaScript code.
+// Başarı bildirimleri birkaç saniye sonra kendiliğinden kapanır (hata mesajları kullanıcı kapatana kadar kalır)
+$(function () {
+    setTimeout(function () {
+        $('.alert.bildirim').each(function () {
+            bootstrap.Alert.getOrCreateInstance(this).close();
+        });
+    }, 5000);
+});

@@ -36,7 +36,7 @@
         </div>
         <div class="mb-3">
             <label asp-for="KiloOlcumu" class="form-label"></label>
-            <input asp-for="KiloOlcumu" class="form-control w-auto" step="0.01" />
+            <input asp-for="KiloOlcumu" type="number" class="form-control w-auto" step="0.01" min="0.1" max="500" />
             <div class="form-text">Girilirse hayvanın kayıtlı kilosu da güncellenir.</div>
             <span asp-validation-for="KiloOlcumu" class="text-danger"></span>
         </div>

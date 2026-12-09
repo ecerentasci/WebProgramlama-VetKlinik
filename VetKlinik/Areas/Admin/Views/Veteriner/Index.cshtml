@@ -36,6 +36,7 @@
                         }
                     </td>
                     <td>
+                        <a href="@Url.Action("Detay", new { veteriner.Id })" class="btn btn-sm btn-outline-info">Detay</a>
                         <a href="@Url.Action("Duzenle", new { veteriner.Id })" class="btn btn-sm btn-warning">Düzenle</a>
                         <a href="@Url.Action("Musaitlik", new { veterinerId = veteriner.Id })" class="btn btn-sm btn-info">Müsaitlik</a>
                         <a href="@Url.Action("Sil", new { veteriner.Id })" class="btn btn-sm btn-danger">Sil</a>

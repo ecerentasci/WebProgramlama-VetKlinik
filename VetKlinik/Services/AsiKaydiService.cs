@@ -89,7 +89,7 @@ public class AsiKaydiService : IAsiKaydiService
     public async Task<AsiKaydi?> GetByIdAsync(int id)
     {
         return await _context.AsiKayitlari
-            .Include(a => a.EvcilHayvan)
+            .Include(a => a.EvcilHayvan).ThenInclude(h => h.Sahip)
             .FirstOrDefaultAsync(a => a.Id == id);
     }
 

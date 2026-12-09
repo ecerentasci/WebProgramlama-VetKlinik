@@ -1,0 +1,58 @@
+@model Klinik
+@{
+    ViewData["Title"] = Model.Ad;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+}
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">@Model.Ad <span class="badge @(Model.Aktif ? "bg-success" : "bg-secondary") fs-6 align-middle">@(Model.Aktif ? "Aktif" : "Pasif")</span></h1>
+        <div>
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+            <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header">İletişim</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Adres:</strong> @Model.Adres</p>
+                    <p class="mb-1"><strong>Telefon:</strong> @Model.Telefon</p>
+                    <p class="mb-0"><strong>E-posta:</strong> @(Model.Email ?? "—")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header d-flex justify-content-between">
+                    <span>Çalışma Saatleri</span>
+                    <a asp-controller="KlinikCalismaSaati" asp-action="Index" asp-route-klinikId="@Model.Id" class="small">Yönet</a>
+                </div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var c in Model.CalismaSaatleri.OrderBy(c => ((int)c.Gun + 6) % 7))
+                    {
+                        <li class="list-group-item d-flex justify-content-between">
+                            <span>@tr.DateTimeFormat.GetDayName(c.Gun)</span>
+                            <span>@(c.Kapali ? "Kapalı" : $"{c.AciliseSaati:HH\\:mm} - {c.KapanisSaati:HH\\:mm}")</span>
+                        </li>
+                    }
+                    @if (!Model.CalismaSaatleri.Any()) { <li class="list-group-item text-muted">Tanımlı değil</li> }
+                </ul>
+            </div>
+        </div>
+        <div class="col-lg-4 mb-3">
+            <div class="card h-100">
+                <div class="card-header">Hizmetler ve Hekimler</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Hizmetler (@Model.Hizmetler.Count):</strong></p>
+                    <p>@string.Join(", ", Model.Hizmetler.OrderBy(h => h.Ad).Select(h => h.Ad))</p>
+                    <p class="mb-1"><strong>Veterinerler (@Model.Veterinerler.Count):</strong></p>
+                    <p class="mb-0">@string.Join(", ", Model.Veterinerler.OrderBy(v => v.Ad).Select(v => v.TamAd))</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

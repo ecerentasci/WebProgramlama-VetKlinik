@@ -38,6 +38,7 @@
                 <td>@(a.SonrakiDozTarihi?.ToString("dd.MM.yyyy") ?? "-")</td>
                 <td><partial name="_AsiDurumRozeti" model="a.SonrakiDozTarihi" /></td>
                 <td class="text-nowrap">
+                    <a asp-action="Detay" asp-route-id="@a.Id" class="btn btn-sm btn-outline-info">Detay</a>
                     <a asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-warning">Düzenle</a>
                     <a asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-danger">Sil</a>
                 </td>

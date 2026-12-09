@@ -34,10 +34,12 @@ public class AccountController : Controller
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user != null)
             {
-                var result = await _signInManager.PasswordSignInAsync(user.UserName, model.Sifre, model.BeniHatirla, lockoutOnFailure: false);
+                var result = await _signInManager.PasswordSignInAsync(user, model.Sifre, model.BeniHatirla, lockoutOnFailure: false);
                 if (result.Succeeded)
                 {
-                    return LocalRedirect(returnUrl ?? "/");
+                    // Açık yönlendirme (open redirect) koruması: yalnızca site içi adreslere dönülür
+                    if (Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
+                    return RedirectToAction("Index", "Home");
                 }
             }
 

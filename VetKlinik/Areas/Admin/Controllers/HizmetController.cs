@@ -26,6 +26,13 @@ public class HizmetController : Controller
         return View(hizmetler);
     }
 
+    public async Task<IActionResult> Detay(int id)
+    {
+        var kayit = await _hizmetService.GetDetayAsync(id);
+        if (kayit == null) return NotFound();
+        return View(kayit);
+    }
+
     public async Task<IActionResult> Ekle()
     {
         ViewBag.Klinikler = await _context.Klinikler.ToListAsync();
@@ -39,6 +46,7 @@ public class HizmetController : Controller
         if (ModelState.IsValid)
         {
             await _hizmetService.CreateAsync(hizmet);
+            TempData["Basari"] = $"{hizmet.Ad} hizmeti eklendi.";
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Klinikler = await _context.Klinikler.ToListAsync();
@@ -62,6 +70,7 @@ public class HizmetController : Controller
         if (ModelState.IsValid)
         {
             await _hizmetService.UpdateAsync(hizmet);
+            TempData["Basari"] = $"{hizmet.Ad} hizmeti güncellendi.";
             return RedirectToAction(nameof(Index));
         }
         ViewBag.Klinikler = await _context.Klinikler.ToListAsync();
@@ -86,6 +95,7 @@ public class HizmetController : Controller
             var hizmet = await _hizmetService.GetByIdAsync(id);
             return View(hizmet);
         }
+        TempData["Basari"] = "Hizmet silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

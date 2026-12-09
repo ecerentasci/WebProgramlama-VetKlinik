@@ -68,6 +68,7 @@ public class KlinikCalismaSaatiController : Controller
         {
             _context.KlinikCalismaSaatleri.Add(calismaSlot);
             await _context.SaveChangesAsync();
+            TempData["Basari"] = "Çalışma saati eklendi.";
             return RedirectToAction(nameof(Index), new { klinikId });
         }
 
@@ -109,6 +110,7 @@ public class KlinikCalismaSaatiController : Controller
         {
             _context.Entry(existing).CurrentValues.SetValues(calismaSlot);
             await _context.SaveChangesAsync();
+            TempData["Basari"] = "Çalışma saati güncellendi.";
             return RedirectToAction(nameof(Index), new { klinikId });
         }
 
@@ -139,6 +141,7 @@ public class KlinikCalismaSaatiController : Controller
 
         _context.KlinikCalismaSaatleri.Remove(calismaSlot);
         await _context.SaveChangesAsync();
+        TempData["Basari"] = "Çalışma saati silindi.";
         return RedirectToAction(nameof(Index), new { klinikId });
     }
 }

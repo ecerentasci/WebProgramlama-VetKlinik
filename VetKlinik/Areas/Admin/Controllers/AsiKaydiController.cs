@@ -26,6 +26,13 @@ public class AsiKaydiController : Controller
         return View(await _asiService.AraAsync(arama));
     }
 
+    public async Task<IActionResult> Detay(int id)
+    {
+        var kayit = await _asiService.GetByIdAsync(id);
+        if (kayit == null) return NotFound();
+        return View(kayit);
+    }
+
     public async Task<IActionResult> Ekle(int? hayvanId)
     {
         await HayvanListesiHazirla();

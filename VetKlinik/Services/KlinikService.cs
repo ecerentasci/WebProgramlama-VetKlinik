@@ -24,6 +24,8 @@ public class KlinikService : IKlinikService
     {
         return await _context.Klinikler
             .Include(k => k.CalismaSaatleri)
+            .Include(k => k.Hizmetler)
+            .Include(k => k.Veterinerler)
             .FirstOrDefaultAsync(k => k.Id == id);
     }
 

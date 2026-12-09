@@ -4,6 +4,7 @@ using System.Text.Json.Serialization;
 using Microsoft.AspNetCore.Authentication;
 using Microsoft.AspNetCore.Authentication.Cookies;
 using VetKlinik.Data;
+using VetKlinik.Infrastructure;
 using VetKlinik.Mcp;
 using VetKlinik.Services;
 using Microsoft.AspNetCore.Localization;
@@ -72,9 +73,33 @@ builder.Services.AddMcpServer(options =>
 // Nullable açıkken MVC, "Klinik Klinik = null!" gibi navigation alanlarını gizlice zorunlu sayar
 // ve formlar sessizce reddedilir. Zorunluluk yalnızca açık [Required] attribute'larıyla belirlenir.
 builder.Services.AddControllersWithViews(options =>
-    options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true)
+    {
+        options.SuppressImplicitRequiredAttributeForNonNullableReferenceTypes = true;
+
+        // "4,5" gibi virgüllü değer 45 okunmasın (bkz. Infrastructure/OndalikModelBinderProvider)
+        options.ModelBinderProviders.Insert(0, new OndalikModelBinderProvider());
+
+        // Model bağlama hata mesajları Türkçe (varsayılanları İngilizce: "The field X must be a number." vb.)
+        var m = options.ModelBindingMessageProvider;
+        m.SetValueMustBeANumberAccessor(alan => $"{alan} alanı sayı olmalıdır (ondalık ayırıcı olarak nokta kullanın).");
+        m.SetAttemptedValueIsInvalidAccessor((deger, alan) => $"\"{deger}\" değeri {alan} alanı için geçerli değil.");
+        m.SetValueIsInvalidAccessor(deger => $"\"{deger}\" değeri geçerli değil.");
+        m.SetValueMustNotBeNullAccessor(alan => $"{alan} alanı boş bırakılamaz.");
+        m.SetMissingBindRequiredValueAccessor(alan => $"{alan} değeri gönderilmedi.");
+        m.SetMissingKeyOrValueAccessor(() => "Değer gönderilmedi.");
+        m.SetMissingRequestBodyRequiredValueAccessor(() => "İstek gövdesi boş olamaz.");
+        m.SetNonPropertyAttemptedValueIsInvalidAccessor(deger => $"\"{deger}\" değeri geçerli değil.");
+        m.SetNonPropertyUnknownValueIsInvalidAccessor(() => "Girilen değer geçerli değil.");
+        m.SetNonPropertyValueMustBeANumberAccessor(() => "Bu alan sayı olmalıdır.");
+        m.SetUnknownValueIsInvalidAccessor(alan => $"{alan} alanına girilen değer geçerli değil.");
+    })
     // API'de enum'lar sayı değil ad olarak yazılır/okunur: "Durum": "Bekliyor"
     .AddJsonOptions(options => options.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
+
+// Razor çıktısında Türkçe harfler (ı, ş, ğ...) &#x131; gibi kodlanmadan yazılsın; sayfa kaynağı okunur kalır.
+// HTML'e özel karakterler (<, >, &, ") yine kodlanır, XSS koruması değişmez.
+builder.Services.Configure<Microsoft.Extensions.WebEncoders.WebEncoderOptions>(options =>
+    options.TextEncoderSettings = new System.Text.Encodings.Web.TextEncoderSettings(System.Text.Unicode.UnicodeRanges.All));
 
 // Hata cevapları RFC 7807 ProblemDetails biçiminde
 builder.Services.AddProblemDetails();
@@ -123,9 +148,21 @@ using (var scope = app.Services.CreateScope())
 // Configure the HTTP request pipeline.
 if (!app.Environment.IsDevelopment())
 {
-    app.UseExceptionHandler("/Home/Error");
+    // Production'da hata ayrıntısı (stack trace) kullanıcıya gösterilmez:
+    // site → Türkçe hata sayfası, /api ve /mcp → yalnızca 500 ProblemDetails
+    app.UseWhen(context => ApiIstegiMi(context.Request), api => api.UseExceptionHandler());
+    app.UseWhen(context => !ApiIstegiMi(context.Request), site => site.UseExceptionHandler("/Home/Error"));
     app.UseHsts();
 }
+
+// Temel güvenlik başlıkları: içerik tipi tahmini yok, sayfa başka sitede çerçeve içine alınamaz
+app.Use(async (context, next) =>
+{
+    context.Response.Headers.XContentTypeOptions = "nosniff";
+    context.Response.Headers.XFrameOptions = "DENY";
+    context.Response.Headers["Referrer-Policy"] = "strict-origin-when-cross-origin";
+    await next();
+});
 
 if (app.Environment.IsDevelopment())
 {

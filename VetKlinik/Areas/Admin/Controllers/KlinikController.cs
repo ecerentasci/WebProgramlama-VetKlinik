@@ -22,6 +22,13 @@ public class KlinikController : Controller
         return View(klinikler);
     }
 
+    public async Task<IActionResult> Detay(int id)
+    {
+        var kayit = await _service.GetByIdAsync(id);
+        if (kayit == null) return NotFound();
+        return View(kayit);
+    }
+
     public IActionResult Ekle()
     {
         return View();
@@ -34,6 +41,7 @@ public class KlinikController : Controller
         if (ModelState.IsValid)
         {
             await _service.CreateAsync(klinik);
+            TempData["Basari"] = $"{klinik.Ad} eklendi.";
             return RedirectToAction(nameof(Index));
         }
         return View(klinik);
@@ -55,6 +63,7 @@ public class KlinikController : Controller
         if (ModelState.IsValid)
         {
             await _service.UpdateAsync(klinik);
+            TempData["Basari"] = $"{klinik.Ad} güncellendi.";
             return RedirectToAction(nameof(Index));
         }
         return View(klinik);
@@ -78,6 +87,7 @@ public class KlinikController : Controller
             var klinik = await _service.GetByIdAsync(id);
             return View(klinik);
         }
+        TempData["Basari"] = "Klinik silindi.";
         return RedirectToAction(nameof(Index));
     }
 }

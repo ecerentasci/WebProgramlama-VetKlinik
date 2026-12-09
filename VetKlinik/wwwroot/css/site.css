@@ -29,3 +29,50 @@ body {
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
 }
+/* ---- Tema ---- */
+:root {
+  --vk-ana: #0d6efd;
+}
+
+.navbar-brand {
+  letter-spacing: .02em;
+}
+
+.card {
+  border-radius: .75rem;
+}
+
+.kart-hover {
+  transition: transform .15s ease, box-shadow .15s ease;
+}
+
+.kart-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
+}
+
+.hero {
+  background: linear-gradient(135deg, #e7f1ff 0%, #f8f9fa 60%);
+  border-radius: 1rem;
+}
+
+.ikon-daire {
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.4rem;
+  background: #e7f1ff;
+  color: var(--vk-ana);
+}
+
+/* Geniş tablolar küçük ekranda yatay kaydırılsın */
+@media (max-width: 767.98px) {
+  main table.table {
+    display: block;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+}

@@ -18,8 +18,11 @@ public class HomeController : Controller
         _klinikService = klinikService;
     }
 
-    public IActionResult Index()
+    // Ana sayfa: aktif hizmetler ve hekimler veritabanından kart olarak gösterilir
+    public async Task<IActionResult> Index()
     {
+        ViewBag.Hizmetler = (await _hizmetService.GetAllAsync()).Where(h => h.Aktif).OrderBy(h => h.Ad).ToList();
+        ViewBag.Veterinerler = (await _veterinerService.GetAllAsync()).OrderBy(v => v.Ad).ToList();
         return View();
     }
 

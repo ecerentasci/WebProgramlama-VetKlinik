@@ -31,7 +31,26 @@ public class FotografService : IFotografService
             return "Fotoğraf 2 MB'dan büyük olamaz.";
         if (!IzinliUzantilar.Contains(uzanti) || !IzinliTipler.Contains(dosya.ContentType.ToLowerInvariant()))
             return "Lütfen geçerli bir resim dosyası seçiniz (jpg, png, webp).";
+
+        // Uzantı ve içerik tipi tarayıcıdan gelir, değiştirilebilir. Dosyanın ilk baytları
+        // (imza / "magic number") gerçekten resim olup olmadığını gösterir.
+        if (!ResimImzasiVar(dosya))
+            return "Dosya içeriği geçerli bir resim değil.";
         return null;
+    }
+
+    private static bool ResimImzasiVar(IFormFile dosya)
+    {
+        var bas = new byte[12];
+        using var akis = dosya.OpenReadStream();
+        var okunan = akis.Read(bas, 0, bas.Length);
+        if (okunan < 12) return false;
+
+        var jpeg = bas[0] == 0xFF && bas[1] == 0xD8 && bas[2] == 0xFF;
+        var png = bas[0] == 0x89 && bas[1] == 0x50 && bas[2] == 0x4E && bas[3] == 0x47;
+        var webp = bas[0] == (byte)'R' && bas[1] == (byte)'I' && bas[2] == (byte)'F' && bas[3] == (byte)'F'
+                && bas[8] == (byte)'W' && bas[9] == (byte)'E' && bas[10] == (byte)'B' && bas[11] == (byte)'P';
+        return jpeg || png || webp;
     }
 
     // Dosya adı GUID ile yeniden verilir; kullanıcının verdiği dosya adı sunucuda kullanılmaz

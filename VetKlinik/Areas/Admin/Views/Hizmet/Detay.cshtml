@@ -1,0 +1,41 @@
+@model Hizmet
+@{ ViewData["Title"] = Model.Ad; }
+
+<div class="container-fluid mt-4">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h1 class="mb-0">@Model.Ad <span class="badge @(Model.Aktif ? "bg-success" : "bg-secondary") fs-6 align-middle">@(Model.Aktif ? "Aktif" : "Pasif")</span></h1>
+        <div>
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+            <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
+            <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
+        </div>
+    </div>
+
+    <div class="row">
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">Hizmet Bilgileri</div>
+                <div class="card-body">
+                    <p class="mb-1"><strong>Klinik:</strong> @Model.Klinik.Ad</p>
+                    <p class="mb-1"><strong>Süre:</strong> @Model.SureDakika dakika</p>
+                    <p class="mb-1"><strong>Ücret:</strong> @Model.Ucret.ToString("0.##") ₺</p>
+                    <p class="mb-0"><strong>Açıklama:</strong> @(Model.Aciklama ?? "—")</p>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-6 mb-3">
+            <div class="card h-100">
+                <div class="card-header">Bu Hizmeti Veren Hekimler</div>
+                <ul class="list-group list-group-flush">
+                    @foreach (var vh in Model.VeterinerHizmetler.OrderBy(vh => vh.Veteriner.Ad))
+                    {
+                        <li class="list-group-item">
+                            <a asp-controller="Veteriner" asp-action="Detay" asp-route-id="@vh.VeterinererId">@vh.Veteriner.TamAd</a>
+                        </li>
+                    }
+                    @if (!Model.VeterinerHizmetler.Any()) { <li class="list-group-item text-muted">Bu hizmeti veren hekim yok; randevu alınamaz.</li> }
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>

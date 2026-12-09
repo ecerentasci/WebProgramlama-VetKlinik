@@ -10,7 +10,7 @@
         <div class="col-md-3 mb-3">
             <div class="card text-white bg-primary">
                 <div class="card-body">
-                    <h5 class="card-title">Toplam Üye</h5>
+                    <h5 class="card-title"><i class="bi bi-people"></i> Toplam Üye</h5>
                     <p class="card-text display-4">@ViewBag.ToplamUye</p>
                 </div>
             </div>
@@ -18,7 +18,7 @@
         <div class="col-md-3 mb-3">
             <div class="card text-white bg-success">
                 <div class="card-body">
-                    <h5 class="card-title">Toplam Evcil Hayvan</h5>
+                    <h5 class="card-title"><i class="bi bi-balloon-heart"></i> Toplam Evcil Hayvan</h5>
                     <p class="card-text display-4">@ViewBag.ToplamHayvan</p>
                 </div>
             </div>
@@ -26,7 +26,7 @@
         <div class="col-md-3 mb-3">
             <div class="card text-white bg-info">
                 <div class="card-body">
-                    <h5 class="card-title">Toplam Randevu</h5>
+                    <h5 class="card-title"><i class="bi bi-calendar3"></i> Toplam Randevu</h5>
                     <p class="card-text display-4">@ViewBag.ToplamRandevu</p>
                 </div>
             </div>
@@ -34,7 +34,7 @@
         <div class="col-md-3 mb-3">
             <div class="card text-white bg-warning">
                 <div class="card-body">
-                    <h5 class="card-title">Bekleyen Randevu</h5>
+                    <h5 class="card-title"><i class="bi bi-hourglass-split"></i> Bekleyen Randevu</h5>
                     <p class="card-text display-4">@ViewBag.BekleyenRandevu</p>
                     <a href="@Url.Action("Index", "Randevu", new { durum = "Bekliyor" })" class="text-dark small">Bekleyenleri gör</a>
                 </div>

@@ -23,6 +23,14 @@ public class HizmetService : IHizmetService
         return await _context.Hizmetler.FirstOrDefaultAsync(h => h.Id == id);
     }
 
+    public async Task<Hizmet?> GetDetayAsync(int id)
+    {
+        return await _context.Hizmetler
+            .Include(h => h.Klinik)
+            .Include(h => h.VeterinerHizmetler).ThenInclude(vh => vh.Veteriner)
+            .FirstOrDefaultAsync(h => h.Id == id);
+    }
+
     public async Task<Hizmet> CreateAsync(Hizmet hizmet)
     {
         _context.Hizmetler.Add(hizmet);
