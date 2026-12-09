@@ -25,7 +25,7 @@ user-secrets.json
 *.db-wal
 
 # Uploads
-wwwroot/uploads/
+**/wwwroot/uploads/
 
 # Environment
 .env
@@ -38,3 +38,4 @@ Thumbs.db
 # Misc
 *.log
 .vscode/settings.json
+docs/SUNUM_NOTLARI.md
