@@ -34,7 +34,7 @@ public static class SeedData
                 Email = adminEmail,
                 Ad = "Admin",
                 Soyad = "Kullanıcı",
-                Telefon = "0532 000 0000",
+                Telefon = "0532 000 00 00",
                 EmailConfirmed = true
             };
 
@@ -52,7 +52,7 @@ public static class SeedData
             {
                 Ad = "Merkez Veteriner Kliniği",
                 Adres = "Sakarya, Türkiye",
-                Telefon = "0264 XXX XXXX",
+                Telefon = "0264 295 00 00",
                 Email = "info@vetklinik.com",
                 Aktif = true
             };
@@ -97,9 +97,9 @@ public static class SeedData
             // Veteriner kullanıcıları ve hekim profilleri
             var veterinerKullanicilar = new[]
             {
-                ("vet1@clinic.com", "Ahmet", "Yılmaz", "0532 111 1111"),
-                ("vet2@clinic.com", "Ayşe", "Kaya", "0532 222 2222"),
-                ("vet3@clinic.com", "Mehmet", "Demir", "0532 333 3333")
+                ("vet1@clinic.com", "Ahmet", "Yılmaz", "0532 111 11 11"),
+                ("vet2@clinic.com", "Ayşe", "Kaya", "0532 222 22 22"),
+                ("vet3@clinic.com", "Mehmet", "Demir", "0532 333 33 33")
             };
 
             var veterinerler = new List<Veteriner>();
@@ -198,8 +198,8 @@ public static class SeedData
             // Üye kullanıcıları ve evcil hayvanları
             var uyeKullanicilar = new[]
             {
-                ("uye1@clinic.com", "Zeynep", "Çelik", "0532 444 4444"),
-                ("uye2@clinic.com", "Emre", "Sözer", "0532 555 5555")
+                ("uye1@clinic.com", "Zeynep", "Çelik", "0532 444 44 44"),
+                ("uye2@clinic.com", "Emre", "Sözer", "0532 555 55 55")
             };
 
             foreach (var (email, ad, soyad, telefon) in uyeKullanicilar)

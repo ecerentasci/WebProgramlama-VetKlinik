@@ -21,4 +21,7 @@ public interface IEvcilHayvanService
     Task<ServiceResult> DeleteAsync(int id);
 
     Task CreateAsync(EvcilHayvan hayvan);
+
+    // Aynı sahibin aynı adda başka hayvanı var mı (düzenlemede kaydın kendisi hariç)
+    Task<bool> AyniIsimVarMiAsync(string sahipId, string ad, int haricId = 0);
 }

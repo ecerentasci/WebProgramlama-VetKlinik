@@ -93,6 +93,7 @@ public class HizmetController : Controller
         {
             ModelState.AddModelError("", "Bu hizmete bağlı randevular var. Silme yapılamadı.");
             var hizmet = await _hizmetService.GetByIdAsync(id);
+            if (hizmet == null) return NotFound(); // kayıt hiç yoksa
             return View(hizmet);
         }
         TempData["Basari"] = "Hizmet silindi.";

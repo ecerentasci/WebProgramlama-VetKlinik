@@ -78,6 +78,7 @@ public class UzmanlikAlaniController : Controller
         {
             ModelState.AddModelError("", "Bu uzmanlık alanı bir veya daha fazla hekime atanmış. Önce hekimlerden kaldırın.");
             var uzmanlikAlani = await _service.GetByIdAsync(id);
+            if (uzmanlikAlani == null) return NotFound(); // kayıt hiç yoksa
             return View(uzmanlikAlani);
         }
         TempData["Basari"] = "Uzmanlık alanı silindi.";

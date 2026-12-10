@@ -1,8 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.EntityFrameworkCore;
-using VetKlinik.Data;
 using VetKlinik.Models.Entities;
+using VetKlinik.Services;
 
 namespace VetKlinik.Areas.Admin.Controllers;
 
@@ -10,30 +9,27 @@ namespace VetKlinik.Areas.Admin.Controllers;
 [Authorize(Roles = "Admin")]
 public class KlinikCalismaSaatiController : Controller
 {
-    private readonly AppDbContext _context;
+    private readonly IKlinikCalismaSaatiService _calismaSaatiService;
+    private readonly IKlinikService _klinikService;
 
-    public KlinikCalismaSaatiController(AppDbContext context)
+    public KlinikCalismaSaatiController(IKlinikCalismaSaatiService calismaSaatiService, IKlinikService klinikService)
     {
-        _context = context;
+        _calismaSaatiService = calismaSaatiService;
+        _klinikService = klinikService;
     }
 
     public async Task<IActionResult> Index(int klinikId)
     {
-        var klinik = await _context.Klinikler.FirstOrDefaultAsync(k => k.Id == klinikId);
+        var klinik = await _klinikService.GetByIdAsync(klinikId);
         if (klinik == null) return NotFound();
 
         ViewBag.Klinik = klinik;
-        var calismaSlots = await _context.KlinikCalismaSaatleri
-            .Where(k => k.KlinikId == klinikId)
-            .OrderBy(k => k.Gun)
-            .ToListAsync();
-
-        return View(calismaSlots);
+        return View(await _calismaSaatiService.GetByKlinikIdAsync(klinikId));
     }
 
     public async Task<IActionResult> Ekle(int klinikId)
     {
-        var klinik = await _context.Klinikler.FirstOrDefaultAsync(k => k.Id == klinikId);
+        var klinik = await _klinikService.GetByIdAsync(klinikId);
         if (klinik == null) return NotFound();
 
         ViewBag.Klinik = klinik;
@@ -45,29 +41,18 @@ public class KlinikCalismaSaatiController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Ekle(int klinikId, KlinikCalismaSaati calismaSlot)
     {
-        var klinik = await _context.Klinikler.FirstOrDefaultAsync(k => k.Id == klinikId);
+        var klinik = await _klinikService.GetByIdAsync(klinikId);
         if (klinik == null) return NotFound();
 
         calismaSlot.KlinikId = klinikId;
 
-        // Kapanış saati açılış saatinden sonra olmalı
-        if (calismaSlot.KapanisSaati <= calismaSlot.AciliseSaati)
-        {
-            ModelState.AddModelError("", "Kapanış saati açılış saatinden sonra olmalıdır.");
-        }
-
-        // Aynı gün için zaten tanımlı mı
-        var existing = await _context.KlinikCalismaSaatleri
-            .FirstOrDefaultAsync(k => k.KlinikId == klinikId && k.Gun == calismaSlot.Gun);
-        if (existing != null)
-        {
-            ModelState.AddModelError("", "Bu gün için zaten çalışma saati tanımlı.");
-        }
+        // Kural hataları (kapanış > açılış, aynı gün) servisten gelir
+        foreach (var hata in await _calismaSaatiService.KuralHatalariAsync(calismaSlot))
+            ModelState.AddModelError("", hata);
 
         if (ModelState.IsValid)
         {
-            _context.KlinikCalismaSaatleri.Add(calismaSlot);
-            await _context.SaveChangesAsync();
+            await _calismaSaatiService.CreateAsync(calismaSlot);
             TempData["Basari"] = "Çalışma saati eklendi.";
             return RedirectToAction(nameof(Index), new { klinikId });
         }
@@ -79,12 +64,10 @@ public class KlinikCalismaSaatiController : Controller
 
     public async Task<IActionResult> Duzenle(int id, int klinikId)
     {
-        var calismaSlot = await _context.KlinikCalismaSaatleri
-            .FirstOrDefaultAsync(k => k.Id == id && k.KlinikId == klinikId);
+        var calismaSlot = await _calismaSaatiService.GetByIdAsync(id, klinikId);
         if (calismaSlot == null) return NotFound();
 
-        var klinik = await _context.Klinikler.FirstOrDefaultAsync(k => k.Id == klinikId);
-        ViewBag.Klinik = klinik;
+        ViewBag.Klinik = await _klinikService.GetByIdAsync(klinikId);
         ViewBag.KlinikId = klinikId;
         return View(calismaSlot);
     }
@@ -93,41 +76,33 @@ public class KlinikCalismaSaatiController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> Duzenle(int id, int klinikId, KlinikCalismaSaati calismaSlot)
     {
-        var existing = await _context.KlinikCalismaSaatleri
-            .FirstOrDefaultAsync(k => k.Id == id && k.KlinikId == klinikId);
+        var existing = await _calismaSaatiService.GetByIdAsync(id, klinikId);
         if (existing == null) return NotFound();
 
         calismaSlot.KlinikId = klinikId;
         calismaSlot.Id = id;
 
-        // Kapanış saati açılış saatinden sonra olmalı
-        if (calismaSlot.KapanisSaati <= calismaSlot.AciliseSaati)
-        {
-            ModelState.AddModelError("", "Kapanış saati açılış saatinden sonra olmalıdır.");
-        }
+        foreach (var hata in await _calismaSaatiService.KuralHatalariAsync(calismaSlot))
+            ModelState.AddModelError("", hata);
 
         if (ModelState.IsValid)
         {
-            _context.Entry(existing).CurrentValues.SetValues(calismaSlot);
-            await _context.SaveChangesAsync();
+            await _calismaSaatiService.UpdateAsync(calismaSlot);
             TempData["Basari"] = "Çalışma saati güncellendi.";
             return RedirectToAction(nameof(Index), new { klinikId });
         }
 
-        var klinik = await _context.Klinikler.FirstOrDefaultAsync(k => k.Id == klinikId);
-        ViewBag.Klinik = klinik;
+        ViewBag.Klinik = await _klinikService.GetByIdAsync(klinikId);
         ViewBag.KlinikId = klinikId;
         return View(calismaSlot);
     }
 
     public async Task<IActionResult> Sil(int id, int klinikId)
     {
-        var calismaSlot = await _context.KlinikCalismaSaatleri
-            .FirstOrDefaultAsync(k => k.Id == id && k.KlinikId == klinikId);
+        var calismaSlot = await _calismaSaatiService.GetByIdAsync(id, klinikId);
         if (calismaSlot == null) return NotFound();
 
-        var klinik = await _context.Klinikler.FirstOrDefaultAsync(k => k.Id == klinikId);
-        ViewBag.Klinik = klinik;
+        ViewBag.Klinik = await _klinikService.GetByIdAsync(klinikId);
         return View(calismaSlot);
     }
 
@@ -135,12 +110,8 @@ public class KlinikCalismaSaatiController : Controller
     [ValidateAntiForgeryToken]
     public async Task<IActionResult> SilOnayla(int id, int klinikId)
     {
-        var calismaSlot = await _context.KlinikCalismaSaatleri
-            .FirstOrDefaultAsync(k => k.Id == id && k.KlinikId == klinikId);
-        if (calismaSlot == null) return NotFound();
+        if (!await _calismaSaatiService.DeleteAsync(id, klinikId)) return NotFound();
 
-        _context.KlinikCalismaSaatleri.Remove(calismaSlot);
-        await _context.SaveChangesAsync();
         TempData["Basari"] = "Çalışma saati silindi.";
         return RedirectToAction(nameof(Index), new { klinikId });
     }

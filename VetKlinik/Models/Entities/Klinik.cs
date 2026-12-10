@@ -16,11 +16,11 @@ public class Klinik
     public string Adres { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Telefon zorunludur.")]
-    [Phone(ErrorMessage = "Lütfen geçerli bir telefon numarası giriniz.")]
+    [RegularExpression(@"^0\d{3} ?\d{3} ?\d{2} ?\d{2}$", ErrorMessage = "Telefon 0XXX XXX XX XX biçiminde olmalıdır.")]
     [Display(Name = "Telefon")]
     public string Telefon { get; set; } = string.Empty;
 
-    [EmailAddress(ErrorMessage = "Lütfen geçerli bir e-posta adresi giriniz.")]
+    [RegularExpression(@"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$", ErrorMessage = "Geçerli bir e-posta adresi girin (ör. ad@ornek.com).")]
     [StringLength(100, ErrorMessage = "E-posta maksimum 100 karakter olmalıdır.")]
     [Display(Name = "E-posta")]
     public string? Email { get; set; }

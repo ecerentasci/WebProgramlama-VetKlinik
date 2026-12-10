@@ -13,7 +13,15 @@ public interface IUygunlukService
 
     // Bir gün ve hizmet için boş saati olan hekimler ve saatleri.
     // veterinerId verilirse yalnızca o hekime bakılır (randevu sihirbazı bunu kullanır).
-    Task<List<HekimUygunlugu>> UygunHekimlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? evcilHayvanId = null, int? haricRandevuId = null);
+    // doluDahil: dolu saatler de nedeniyle birlikte döner (randevu sihirbazı için)
+    Task<List<HekimUygunlugu>> UygunHekimlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? evcilHayvanId = null, int? haricRandevuId = null, bool doluDahil = false);
+
+    // Hekimin müsaitliği içinde olup randevuyla çakıştığı için alınamayan saatler.
+    // Mesaj, KontrolEtAsync'in o saat için verdiği mesajın aynısıdır.
+    Task<List<DoluSaat>> DoluSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId = null, int? haricRandevuId = null);
 }
 
-public record HekimUygunlugu(int VeterinerId, string TamAd, List<TimeOnly> Saatler);
+// DoluSaatler yalnızca doluDahil istenince doldurulur; diğer durumlarda null
+public record HekimUygunlugu(int VeterinerId, string TamAd, List<TimeOnly> Saatler, List<DoluSaat>? DoluSaatler = null);
+
+public record DoluSaat(TimeOnly Saat, string Mesaj);

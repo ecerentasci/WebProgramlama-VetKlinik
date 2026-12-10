@@ -1,26 +1,235 @@
+/* =========================================================================
+   Koyu tema
+   Bootstrap 5.3'ün kendi koyu modu (<html data-bs-theme="dark">) kullanılır;
+   burada yalnızca renk değişkenleri ayarlanır. Tek vurgu rengi: adaçayı yeşili.
+   Metin/zemin çiftleri WCAG AA (en az 4.5:1) kontrastı sağlar.
+   ========================================================================= */
+[data-bs-theme="dark"] {
+  /* Zemin ve yüzeyler: saf siyah değil, antrasit */
+  --bs-body-bg: #1c1f22;
+  --bs-body-bg-rgb: 28, 31, 34;
+  --bs-body-color: #e2e5e8;
+  --bs-body-color-rgb: 226, 229, 232;
+  --bs-secondary-bg: #24282c;
+  --bs-tertiary-bg: #2b3035;
+  --bs-tertiary-bg-rgb: 43, 48, 53;
+  --bs-secondary-color: #a2a9b0;
+  --bs-emphasis-color: #f3f4f6;
+  --bs-heading-color: #eef0f2;
+  --bs-border-color: #3a4046;
+  --bs-border-color-translucent: rgba(255, 255, 255, 0.12);
+
+  /* Vurgu rengi */
+  --vk-ana: #3b7766;
+  --vk-ana-koyu: #32685a;
+  --vk-vurgu-metin: #86bba9;
+  --bs-primary: #3b7766;
+  --bs-primary-rgb: 59, 119, 102;
+  --bs-link-color: #86bba9;
+  --bs-link-color-rgb: 134, 187, 169;
+  --bs-link-hover-color: #a6d0c1;
+  --bs-link-hover-color-rgb: 166, 208, 193;
+  --bs-primary-text-emphasis: #9fcbbb;
+  --bs-primary-bg-subtle: #1b2b26;
+  --bs-primary-border-subtle: #2f5247;
+
+  /* Durum rozetleri ve uyarılar için yumuşak tonlar */
+  --bs-success-text-emphasis: #8fd0ad;
+  --bs-success-bg-subtle: #132a1f;
+  --bs-success-border-subtle: #24533c;
+  --bs-warning-text-emphasis: #e9c46a;
+  --bs-warning-bg-subtle: #2e2610;
+  --bs-warning-border-subtle: #5c4a1a;
+  --bs-danger-text-emphasis: #ec959c;
+  --bs-danger-bg-subtle: #2f1719;
+  --bs-danger-border-subtle: #63292e;
+  --bs-info-text-emphasis: #a9bfd4;
+  --bs-info-bg-subtle: #1d2833;
+  --bs-info-border-subtle: #34495c;
+  --bs-secondary-text-emphasis: #c3c8cd;
+  --bs-secondary-bg-subtle: #2a2e33;
+  --bs-secondary-border-subtle: #444b52;
+
+  /* Form hata rengi (.text-danger, .invalid-feedback, kırmızı çerçeve) */
+  --bs-form-invalid-color: #ec959c;
+  --bs-form-invalid-border-color: #c4555f;
+  --bs-form-valid-color: #8fd0ad;
+  --bs-form-valid-border-color: #4f9a77;
+}
+
+/* ---- Köşe yuvarlaklığı: 4-6 px ---- */
+:root {
+  --bs-border-radius: 5px;
+  --bs-border-radius-sm: 4px;
+  --bs-border-radius-lg: 6px;
+  --bs-border-radius-xl: 6px;
+  --bs-border-radius-xxl: 6px;
+}
+
+/* ---- Yazı ve başlıklar: sistem fontu, ölçülü boyutlar ---- */
 html {
+  position: relative;
+  min-height: 100%;
   font-size: 14px;
 }
 
 @media (min-width: 768px) {
   html {
-    font-size: 16px;
+    font-size: 15px;
   }
-}
-
-.btn:focus, .btn:active:focus, .btn-link.nav-link:focus, .form-control:focus, .form-check-input:focus {
-  box-shadow: 0 0 0 0.1rem white, 0 0 0 0.25rem #258cfb;
-}
-
-html {
-  position: relative;
-  min-height: 100%;
 }
 
 body {
   margin-bottom: 60px;
 }
 
+h1, .h1 { font-size: 1.6rem; }
+h2, .h2 { font-size: 1.35rem; }
+h3, .h3 { font-size: 1.2rem; }
+h4, .h4 { font-size: 1.1rem; }
+h5, .h5 { font-size: 1rem; }
+h1, h2, h3, h4, h5, .h1, .h2, .h3, .h4, .h5 { font-weight: 600; }
+
+/* ---- Üst menü ---- */
+.navbar {
+  background-color: var(--bs-secondary-bg);
+}
+
+.navbar-brand {
+  font-weight: 600;
+  color: var(--vk-vurgu-metin);
+}
+
+.navbar-brand:hover {
+  color: var(--bs-link-hover-color);
+}
+
+/* ---- Butonlar ---- */
+.btn-primary {
+  --bs-btn-bg: var(--vk-ana);
+  --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-bg: var(--vk-ana-koyu);
+  --bs-btn-hover-border-color: var(--vk-ana-koyu);
+  --bs-btn-active-bg: var(--vk-ana-koyu);
+  --bs-btn-active-border-color: var(--vk-ana-koyu);
+  --bs-btn-disabled-bg: var(--vk-ana);
+  --bs-btn-disabled-border-color: var(--vk-ana);
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--vk-vurgu-metin);
+  --bs-btn-border-color: var(--vk-ana);
+  --bs-btn-hover-color: #fff;
+  --bs-btn-hover-bg: var(--vk-ana);
+  --bs-btn-hover-border-color: var(--vk-ana);
+  --bs-btn-active-color: #fff;
+  --bs-btn-active-bg: var(--vk-ana-koyu);
+  --bs-btn-active-border-color: var(--vk-ana-koyu);
+  --bs-btn-disabled-color: var(--vk-vurgu-metin);
+  --bs-btn-disabled-border-color: var(--vk-ana);
+}
+
+/* İkincil (Düzenle, Detay vb.) butonlar: gri çerçeve, açık metin */
+.btn-outline-secondary {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-border-color: #50575e;
+  --bs-btn-hover-color: var(--bs-emphasis-color);
+  --bs-btn-hover-bg: #343a40;
+  --bs-btn-hover-border-color: #5f676f;
+  --bs-btn-active-bg: #3d444b;
+  --bs-btn-active-border-color: #5f676f;
+}
+
+.btn-secondary {
+  --bs-btn-bg: #454c53;
+  --bs-btn-border-color: #454c53;
+  --bs-btn-hover-bg: #50585f;
+  --bs-btn-hover-border-color: #50585f;
+  --bs-btn-active-bg: #5a626a;
+  --bs-btn-active-border-color: #5a626a;
+}
+
+/* Klavye odağı: ince, vurgu renginde halka */
+.btn:focus-visible, .form-control:focus, .form-select:focus, .form-check-input:focus {
+  border-color: var(--vk-ana);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.45);
+}
+
+.form-check-input:checked {
+  background-color: var(--vk-ana);
+  border-color: var(--vk-ana);
+}
+
+.nav-pills {
+  --bs-nav-pills-link-active-bg: var(--vk-ana);
+}
+
+.pagination {
+  --bs-pagination-active-bg: var(--vk-ana);
+  --bs-pagination-active-border-color: var(--vk-ana);
+}
+
+/* ---- Kartlar: gölge yok, ince çerçeve ---- */
+.card {
+  --bs-card-bg: var(--bs-secondary-bg);
+  --bs-card-cap-bg: var(--bs-tertiary-bg);
+  --bs-card-border-color: var(--bs-border-color);
+}
+
+/* ---- Tablolar: sık ama okunur ---- */
+.table {
+  --bs-table-bg: transparent;
+  --bs-table-striped-bg: rgba(255, 255, 255, 0.03);
+  --bs-table-hover-bg: rgba(255, 255, 255, 0.05);
+  --bs-table-border-color: var(--bs-border-color);
+}
+
+.table > thead th {
+  color: var(--bs-secondary-color);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+/* Kart içindeki tablonun zemini kartla aynı olsun */
+.card .table {
+  margin-bottom: 0;
+}
+
+/* ---- Rozetler: düz renk yerine yumuşak zemin + ince çerçeve ---- */
+.badge {
+  font-weight: 500;
+  border: 1px solid transparent;
+}
+
+/* ---- Randevu sihirbazı: dolu saat (seçilemez; tıklanınca nedeni gösterilir) ---- */
+#saatler .saat-dolu {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+#saatler .saat-dolu .saat-metni {
+  text-decoration: line-through;
+}
+
+/* ---- Doğrulama mesajları ---- */
+.text-danger,
+.field-validation-error,
+.validation-summary-errors {
+  color: var(--bs-form-invalid-color) !important;
+}
+
+.input-validation-error {
+  border-color: var(--bs-form-invalid-border-color);
+}
+
+/* Tarih/saat seçicilerin takvim simgesi koyu zeminde görünsün */
+[data-bs-theme="dark"] input[type="date"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="time"]::-webkit-calendar-picker-indicator,
+[data-bs-theme="dark"] input[type="datetime-local"]::-webkit-calendar-picker-indicator {
+  filter: invert(0.8);
+}
+
+/* ---- Form-floating yer tutucuları (şablondan) ---- */
 .form-floating > .form-control-plaintext::placeholder, .form-floating > .form-control::placeholder {
   color: var(--bs-secondary-color);
   text-align: end;
@@ -28,44 +237,6 @@ body {
 
 .form-floating > .form-control-plaintext:focus::placeholder, .form-floating > .form-control:focus::placeholder {
   text-align: start;
-}
-/* ---- Tema ---- */
-:root {
-  --vk-ana: #0d6efd;
-}
-
-.navbar-brand {
-  letter-spacing: .02em;
-}
-
-.card {
-  border-radius: .75rem;
-}
-
-.kart-hover {
-  transition: transform .15s ease, box-shadow .15s ease;
-}
-
-.kart-hover:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 .5rem 1rem rgba(0, 0, 0, .08);
-}
-
-.hero {
-  background: linear-gradient(135deg, #e7f1ff 0%, #f8f9fa 60%);
-  border-radius: 1rem;
-}
-
-.ikon-daire {
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  font-size: 1.4rem;
-  background: #e7f1ff;
-  color: var(--vk-ana);
 }
 
 /* Geniş tablolar küçük ekranda yatay kaydırılsın */

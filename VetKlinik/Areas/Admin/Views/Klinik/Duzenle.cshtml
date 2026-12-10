@@ -29,13 +29,13 @@
 
                 <div class="mb-3">
                     <label asp-for="Telefon" class="form-label"></label>
-                    <input asp-for="Telefon" class="form-control" />
+                    <input asp-for="Telefon" class="form-control" type="tel" data-maske="sabit" inputmode="numeric" maxlength="14" placeholder="0XXX XXX XX XX" />
                     <span asp-validation-for="Telefon" class="text-danger"></span>
                 </div>
 
                 <div class="mb-3">
                     <label asp-for="Email" class="form-label"></label>
-                    <input asp-for="Email" class="form-control" type="email" />
+                    <input asp-for="Email" class="form-control" data-eposta type="email" />
                     <span asp-validation-for="Email" class="text-danger"></span>
                 </div>
 

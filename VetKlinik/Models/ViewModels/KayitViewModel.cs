@@ -15,12 +15,13 @@ public class KayitViewModel
     public string Soyad { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "E-posta adresi gereklidir")]
-    [EmailAddress(ErrorMessage = "Geçerli bir e-posta adresi girin")]
+    [RegularExpression(@"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$", ErrorMessage = "Geçerli bir e-posta adresi girin (ör. ad@ornek.com).")]
+    [StringLength(100, ErrorMessage = "E-posta en fazla 100 karakter olabilir.")]
     [Display(Name = "E-posta")]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Telefon gereklidir")]
-    [Phone(ErrorMessage = "Geçerli bir telefon numarası girin")]
+    [RegularExpression(@"^05\d{2} ?\d{3} ?\d{2} ?\d{2}$", ErrorMessage = "Telefon 05XX XXX XX XX biçiminde olmalıdır.")]
     [Display(Name = "Telefon")]
     public string Telefon { get; set; } = string.Empty;
 

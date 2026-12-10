@@ -45,13 +45,18 @@ $(function () {
         if (typeof Chart === 'undefined') return; // CDN'e ulaşılamadıysa yalnızca tablo
         if (grafik) grafik.destroy();
 
+        // Renkler koyu temanın CSS değişkenlerinden okunur (site.css)
+        var stil = getComputedStyle(document.documentElement);
+        Chart.defaults.color = stil.getPropertyValue('--bs-secondary-color').trim();
+        Chart.defaults.borderColor = stil.getPropertyValue('--bs-border-color').trim();
+
         grafik = new Chart(document.getElementById('raporGrafigi'), {
             type: 'bar',
             data: {
                 labels: liste.map(function (s) { return s.hizmetAdi; }),
                 datasets: [
-                    { label: 'Ciro (₺)', data: liste.map(function (s) { return s.ciro; }), backgroundColor: '#0d6efd', yAxisID: 'ciro' },
-                    { label: 'Randevu sayısı', data: liste.map(function (s) { return s.toplamRandevu; }), backgroundColor: '#20c997', yAxisID: 'adet' }
+                    { label: 'Ciro (₺)', data: liste.map(function (s) { return s.ciro; }), backgroundColor: stil.getPropertyValue('--bs-primary').trim(), yAxisID: 'ciro' },
+                    { label: 'Randevu sayısı', data: liste.map(function (s) { return s.toplamRandevu; }), backgroundColor: '#6c757d', yAxisID: 'adet' }
                 ]
             },
             options: {

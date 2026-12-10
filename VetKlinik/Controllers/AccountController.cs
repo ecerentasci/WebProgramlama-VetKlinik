@@ -2,6 +2,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
 using VetKlinik.Data;
 using VetKlinik.Models.ViewModels;
+using VetKlinik.Services;
 
 namespace VetKlinik.Controllers;
 
@@ -34,12 +35,18 @@ public class AccountController : Controller
             var user = await _userManager.FindByEmailAsync(model.Email);
             if (user != null)
             {
-                var result = await _signInManager.PasswordSignInAsync(user, model.Sifre, model.BeniHatirla, lockoutOnFailure: false);
+                // lockoutOnFailure: hatalı şifreler sayılır, sınır aşılınca hesap geçici kilitlenir (Program.cs)
+                var result = await _signInManager.PasswordSignInAsync(user, model.Sifre, model.BeniHatirla, lockoutOnFailure: true);
                 if (result.Succeeded)
                 {
                     // Açık yönlendirme (open redirect) koruması: yalnızca site içi adreslere dönülür
                     if (Url.IsLocalUrl(returnUrl)) return LocalRedirect(returnUrl);
                     return RedirectToAction("Index", "Home");
+                }
+                if (result.IsLockedOut)
+                {
+                    ModelState.AddModelError(string.Empty, "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.");
+                    return View(model);
                 }
             }
 
@@ -61,6 +68,9 @@ public class AccountController : Controller
     {
         if (ModelState.IsValid)
         {
+            model.Email = model.Email.Trim().ToLowerInvariant();
+            model.Telefon = TelefonBicimi.Bicimle(model.Telefon)!;
+
             var user = new AppUser
             {
                 UserName = model.Email,

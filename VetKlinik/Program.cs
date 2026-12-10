@@ -37,8 +37,15 @@ builder.Services.AddIdentity<AppUser, IdentityRole>(options =>
     options.Password.RequireUppercase = false;
     options.Password.RequireLowercase = false;
     options.Password.RequireDigit = false;
+    options.User.RequireUniqueEmail = true; // aynı e-postayla ikinci hesap açılamaz
+
+    // Kaba kuvvet denemelerine karşı: 5 hatalı şifreden sonra hesap 5 dakika kilitlenir
+    options.Lockout.MaxFailedAccessAttempts = 5;
+    options.Lockout.DefaultLockoutTimeSpan = TimeSpan.FromMinutes(5);
+    options.Lockout.AllowedForNewUsers = true;
 })
     .AddEntityFrameworkStores<AppDbContext>()
+    .AddErrorDescriber<TurkceIdentityHatalari>()
     .AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
@@ -53,6 +60,10 @@ builder.Services.ConfigureApplicationCookie(options =>
     options.Events.OnRedirectToAccessDenied = context =>
         ApiIsteginiYanitla(context, StatusCodes.Status403Forbidden, "Bu işlem için yetkiniz yok.");
 });
+
+// Çerezdeki güvenlik damgası dakikada bir veritabanıyla karşılaştırılır.
+// Kullanıcı silinmişse (ör. veritabanı yeniden oluşturulduysa) çerez geçersiz sayılır ve oturum kapanır.
+builder.Services.Configure<SecurityStampValidatorOptions>(o => o.ValidationInterval = TimeSpan.FromMinutes(1));
 
 // MCP kimlik doğrulaması: "McpToken" şeması (Authorization: Bearer vk_...).
 // Varsayılan şema Identity çerezi olarak kalır; bu şema yalnızca "Mcp" policy'sinde kullanılır.
@@ -121,6 +132,7 @@ builder.Services.AddScoped<IHizmetService, HizmetService>();
 builder.Services.AddScoped<IUzmanlikAlaniService, UzmanlikAlaniService>();
 builder.Services.AddScoped<IVeterinerService, VeterinerService>();
 builder.Services.AddScoped<IVeterinerMusaitlikService, VeterinerMusaitlikService>();
+builder.Services.AddScoped<IKlinikCalismaSaatiService, KlinikCalismaSaatiService>();
 builder.Services.AddScoped<IEvcilHayvanService, EvcilHayvanService>();
 builder.Services.AddScoped<IAsiKaydiService, AsiKaydiService>();
 builder.Services.AddScoped<IFotografService, FotografService>();

@@ -16,7 +16,7 @@
     <a asp-action="Hayvan" asp-route-id="@Model.EvcilHayvanId" class="btn btn-outline-primary">@Model.EvcilHayvan.Ad — aşı geçmişi ve notlar</a>
     @if (Model.Durum == RandevuDurumu.Tamamlandi)
     {
-        <a asp-action="MuayeneNotu" asp-route-id="@Model.Id" class="btn btn-outline-success">
+        <a asp-action="MuayeneNotu" asp-route-id="@Model.Id" class="btn btn-outline-secondary">
             @(Model.MuayeneNotu == null ? "Muayene Notu Yaz" : "Muayene Notunu Düzenle")
         </a>
     }

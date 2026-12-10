@@ -7,7 +7,7 @@
 <div class="container mt-5 mb-5">
     <div class="row justify-content-center">
         <div class="col-md-6">
-            <div class="card shadow">
+            <div class="card">
                 <div class="card-body p-5">
                     <h2 class="card-title text-center mb-4">Yeni Hesap Oluştur</h2>
 
@@ -28,13 +28,13 @@
 
                         <div class="mb-3">
                             <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" placeholder="ornek@example.com" />
+                            <input asp-for="Email" class="form-control" data-eposta placeholder="ornek@example.com" />
                             <span asp-validation-for="Email" class="text-danger"></span>
                         </div>
 
                         <div class="mb-3">
                             <label asp-for="Telefon" class="form-label"></label>
-                            <input asp-for="Telefon" class="form-control" placeholder="05xxxxxxxxx" />
+                            <input asp-for="Telefon" class="form-control" type="tel" data-maske="cep" inputmode="numeric" maxlength="14" placeholder="05XX XXX XX XX" />
                             <span asp-validation-for="Telefon" class="text-danger"></span>
                         </div>
 

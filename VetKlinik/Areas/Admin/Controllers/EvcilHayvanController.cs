@@ -57,6 +57,8 @@ public class EvcilHayvanController : Controller
     public async Task<IActionResult> Ekle(EvcilHayvan hayvan)
     {
         await SahipKontrol(hayvan.SahipId);
+        if (await _hayvanService.AyniIsimVarMiAsync(hayvan.SahipId, hayvan.Ad))
+            ModelState.AddModelError(nameof(hayvan.Ad), "Bu isimde bir hayvan zaten kayıtlı. Ayırt etmek için farklı bir ad girin.");
         if (!ModelState.IsValid)
         {
             await SahipListesiHazirla();
@@ -85,6 +87,8 @@ public class EvcilHayvanController : Controller
         if (mevcut == null || id != hayvan.Id) return NotFound();
 
         await SahipKontrol(hayvan.SahipId);
+        if (await _hayvanService.AyniIsimVarMiAsync(hayvan.SahipId, hayvan.Ad, id))
+            ModelState.AddModelError(nameof(hayvan.Ad), "Bu isimde bir hayvan zaten kayıtlı. Ayırt etmek için farklı bir ad girin.");
         if (!ModelState.IsValid)
         {
             await SahipListesiHazirla();

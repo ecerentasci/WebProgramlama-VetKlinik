@@ -39,8 +39,8 @@
                 <td>@(h.Kilo.HasValue ? $"{h.Kilo} kg" : "-")</td>
                 <td>@h.Sahip.Ad @h.Sahip.Soyad<br /><small class="text-muted">@h.Sahip.Email</small></td>
                 <td class="text-nowrap">
-                    <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-info">Detay</a>
-                    <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-warning">Düzenle</a>
+                    <a asp-action="Detay" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Detay</a>
+                    <a asp-action="Duzenle" asp-route-id="@h.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                     <a asp-action="Sil" asp-route-id="@h.Id" class="btn btn-sm btn-danger">Sil</a>
                 </td>
             </tr>

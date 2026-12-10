@@ -40,6 +40,7 @@ public class KlinikController : Controller
     {
         if (ModelState.IsValid)
         {
+            klinik.Telefon = TelefonBicimi.Bicimle(klinik.Telefon)!;
             await _service.CreateAsync(klinik);
             TempData["Basari"] = $"{klinik.Ad} eklendi.";
             return RedirectToAction(nameof(Index));
@@ -62,6 +63,7 @@ public class KlinikController : Controller
 
         if (ModelState.IsValid)
         {
+            klinik.Telefon = TelefonBicimi.Bicimle(klinik.Telefon)!;
             await _service.UpdateAsync(klinik);
             TempData["Basari"] = $"{klinik.Ad} güncellendi.";
             return RedirectToAction(nameof(Index));
@@ -83,8 +85,9 @@ public class KlinikController : Controller
         var success = await _service.DeleteAsync(id);
         if (!success)
         {
-            ModelState.AddModelError("", "Kliniğe bağlı hizmetler var. Silme yapılamadı.");
+            ModelState.AddModelError("", "Kliniğe bağlı hizmet veya veteriner var. Önce bunları başka kliniğe taşıyın ya da silin.");
             var klinik = await _service.GetByIdAsync(id);
+            if (klinik == null) return NotFound(); // kayıt hiç yoksa
             return View(klinik);
         }
         TempData["Basari"] = "Klinik silindi.";

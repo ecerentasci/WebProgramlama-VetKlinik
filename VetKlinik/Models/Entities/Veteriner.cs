@@ -29,7 +29,7 @@ public class Veteriner
     [Display(Name = "Unvan (Doktor, Uzman vb.)")]
     public string? Unvan { get; set; }
 
-    [Phone(ErrorMessage = "Lütfen geçerli bir telefon numarası giriniz.")]
+    [RegularExpression(@"^05\d{2} ?\d{3} ?\d{2} ?\d{2}$", ErrorMessage = "Telefon 05XX XXX XX XX biçiminde olmalıdır.")]
     [StringLength(15, ErrorMessage = "Telefon maksimum 15 karakter olmalıdır.")]
     [Display(Name = "Telefon")]
     public string? Telefon { get; set; }

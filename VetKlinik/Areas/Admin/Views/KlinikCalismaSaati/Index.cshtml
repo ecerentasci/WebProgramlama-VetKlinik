@@ -30,15 +30,15 @@
                     <td>
                         @if (slot.Kapali)
                         {
-                            <span class="badge bg-danger">Kapalı</span>
+                            <span class="badge text-danger-emphasis bg-danger-subtle border-danger-subtle">Kapalı</span>
                         }
                         else
                         {
-                            <span class="badge bg-success">Açık</span>
+                            <span class="badge text-success-emphasis bg-success-subtle border-success-subtle">Açık</span>
                         }
                     </td>
                     <td>
-                        <a href="@Url.Action("Duzenle", new { slot.Id, klinikId = ViewBag.Klinik.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Duzenle", new { slot.Id, klinikId = ViewBag.Klinik.Id })" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <a href="@Url.Action("Sil", new { slot.Id, klinikId = ViewBag.Klinik.Id })" class="btn btn-sm btn-danger">Sil</a>
                     </td>
                 </tr>

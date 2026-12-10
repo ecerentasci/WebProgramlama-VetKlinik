@@ -38,12 +38,31 @@ Aynı iş kuralları üç yoldan kullanılır: web arayüzü (MVC), REST API ve 
 - Veteriner uzmanlıkları, verebildiği hizmetler ve haftalık müsaitlik saatleri
 - Evcil hayvan kaydı (tür, ırk, doğum tarihi, kilo, cinsiyet, fotoğraf)
 - Aşı kayıtları; yaklaşan (30 gün) ve gecikmiş aşıların renkli uyarısı
-- Randevu sihirbazı: hayvan → hizmet → hekim → tarih → **uygun saatler (AJAX)** → onay
+- Randevu sihirbazı: hayvan → hizmet → hekim → tarih → **boş ve dolu saatler (AJAX)** → onay; dolu saate tıklanınca çakışma nedeni
 - Müsaitlik ve çakışma kontrolü (hizmet süresi dahil); uygun değilse nedeni ve en yakın boş saat
 - Onay mekanizması: Bekliyor → Onaylandı / Reddedildi (nedenli) → Tamamlandı, İptal
 - Tamamlanan randevuya muayene notu (teşhis, bulgular, tedavi, reçete, ölçülen kilo)
 - Admin dashboard: sayılar, bugünün randevuları, hizmet bazında randevu ve ciro grafiği
+- Koyu tema (Bootstrap 5.3 `data-bs-theme="dark"`); renkler `site.css` değişkenlerinde, metin kontrastı WCAG AA
 - REST API (Swagger belgeli) ve MCP sunucusu
+
+### Ödev gereksinimlerinin karşılığı
+
+| Gereksinim | Nerede |
+|---|---|
+| Klinik, çalışma saatleri, hizmet (süre / ücret) | Admin → Klinik Yönetimi, Hizmet Yönetimi |
+| Hekim, uzmanlık, verdiği hizmetler, müsaitlik | Admin → Veteriner Yönetimi, Uzmanlık Yönetimi, Müsaitlik |
+| Üyelik, birden fazla hayvan, aşı kayıtları | Kayıt Ol, Hayvanlarım, aşı geçmişi |
+| Muayene notu | Veteriner paneli → tamamlanan randevu |
+| Randevu, çakışma uyarısı (hizmet süresi dahil) | Randevu Al sihirbazı, [kurallar](#randevu-kuralları-ve-çakışma-algoritması) |
+| Onay mekanizması (Bekliyor → Onaylandı / Reddedildi) | Veteriner paneli, Admin → Randevular |
+| REST API, LINQ filtreleme, DTO, durum kodları | [8. REST API](#8-rest-api) |
+| MCP sunucusu (7 araç, 2'si veri yazar), yetkilendirme | [9. MCP Sunucusu](#9-mcp-sunucusu) |
+| CRUD (Klinik, Hizmet, Veteriner, Evcil Hayvan, Aşı Kaydı, Randevu) | `Areas/Admin` (hepsi), üye için kendi hayvanları ve aşıları |
+| İstemci + sunucu doğrulaması | jQuery Validation + `ModelState` ve servis kuralları ([Güvenlik](#güvenlik)) |
+| Admin paneli, kayıt sayfası, 3 rol | [4. Test Hesapları](#4-test-hesapları), [5. Roller ve Yetkiler](#5-roller-ve-yetkiler) |
+| Authorization (id değiştirerek başkasının kaydı görülemez) | Servis katmanında sahiplik filtresi, başkasının kaydı için 404 |
+| Gizli bilgi depoda yok | [Gizli bilgiler](#gizli-bilgiler) |
 
 ### Randevu kuralları ve çakışma algoritması
 
@@ -81,7 +100,7 @@ stateDiagram-v2
 | Kimlik | ASP.NET Core Identity (3 rol), çerez; MCP için özel `McpToken` şeması |
 | API | `[ApiController]`, DTO, ProblemDetails, Swagger (Swashbuckle) |
 | MCP | `ModelContextProtocol.AspNetCore` (Streamable HTTP) |
-| Arayüz | Bootstrap 5, Bootstrap Icons, jQuery, jQuery Validation, Chart.js |
+| Arayüz | Bootstrap 5 (koyu tema), Bootstrap Icons, jQuery, jQuery Validation, Chart.js |
 | Test | xUnit, SQLite in-memory |
 
 ## 3. Kurulum ve Çalıştırma
@@ -155,7 +174,22 @@ gecikmiş aşı örnekleri ekler. Siteden kayıt olan yeni kullanıcı otomatik 
 - `SahipId` formdan değil oturumdaki kullanıcıdan atanır.
 - Bütün MVC POST action'larında `[ValidateAntiForgeryToken]`. Çerezle çalışan API yalnızca `application/json` kabul eder.
 - API'de oturum yoksa **401**, rol yetmiyorsa **403** (yönlendirme yapılmaz).
-- Doğrulama hem istemcide (jQuery Validation) hem sunucuda (`ModelState`, servis kuralları).
+- **Hesap kilidi:** 5 hatalı şifreden sonra hesap 5 dakika kilitlenir (Identity lockout). Site ve API aynı kuralı
+  uygular; kilitliyken API **429** döner.
+- Doğrulama hem istemcide (jQuery Validation) hem sunucuda (`ModelState`, servis kuralları). Aynı kural ve mesaj iki
+  tarafta da vardır:
+  - Doğum tarihi ve aşı tarihi gelecekte olamaz.
+  - Sonraki doz, yapıldığı tarihten sonra olmalıdır.
+  - Kilo 0.1-500 kg arasında olmalıdır.
+  - Ücret ve süre aralık içinde olmalıdır.
+  - Telefon ve e-posta biçimi kontrol edilir.
+- Servis kuralları:
+  - Bir hekimin ve kliniğin her gün için tek müsaitlik / çalışma saati kaydı olur; eklemede de düzenlemede de
+    kontrol edilir.
+  - Bir üyenin iki hayvanı aynı adı taşıyamaz (büyük/küçük harf fark etmez).
+- Bağlı kaydı olan klinik, hekim, hizmet, hayvan veya uzmanlık silinmez; kullanıcıya nedeni gösterilir. Olmayan
+  kayıt için **404** döner.
+- Formlarda çift gönderim koruması: gönder butonu tıklandıktan sonra kilitlenir.
 - Fotoğraf yüklemede uzantı, içerik tipi, dosya imzası ve en fazla 2 MB kontrolü; dosya adı GUID.
 - Açık yönlendirmeye karşı `Url.IsLocalUrl`; güvenlik başlıkları; Production'da hata ayrıntısı ve Swagger kapalı.
 
@@ -246,6 +280,7 @@ erDiagram
         string Irk
         DateTime DogumTarihi
         decimal Kilo
+        Cinsiyet Cinsiyet
         string FotografYolu
     }
     AsiKaydi {
@@ -265,6 +300,7 @@ erDiagram
         decimal Ucret
         RandevuDurumu Durum
         string RedNedeni
+        string SahipNotu
     }
     MuayeneNotu {
         int Id PK
@@ -288,7 +324,7 @@ erDiagram
 `Veteriner` profiline bağlıdır. Veterinerin uzmanlıkları ve verebildiği hizmetler, bileşik anahtarlı
 `VeterinerUzmanlik` ve `VeterinerHizmet` ara tablolarıyla tutulan çoka-çok ilişkilerdir. `Randevu`; hayvan, hekim ve
 hizmeti bağlar. Hizmetin ücreti randevu anında `Randevu.Ucret` alanına kopyalanır, böylece fiyat sonradan değişse
-de geçmiş ciro doğru kalır. Randevusu olan hayvan, hekim veya hizmet silinemez (`DeleteBehavior.Restrict`); hayvan
+de geçmiş ciro doğru kalır. Randevusu olan hayvan, hekim veya hizmet ile hekimi olan klinik silinemez (`DeleteBehavior.Restrict`); hayvan
 silinince aşı kayıtları da silinir (`Cascade`). `Randevu (VeterinererId, BaslangicZamani)` üzerinde index ve
 `McpErisimAnahtari.Hash` üzerinde unique index vardır.
 
@@ -298,10 +334,10 @@ silinince aşı kayıtları da silinir (`Cascade`). `Randevu (VeterinererId, Bas
 *Ana sayfa: veritabanından gelen hizmet ve hekim kartları.*
 
 ![Randevu alma sihirbazı](docs/02-randevu-al.png)
-*Randevu alma sihirbazı: hayvan, hizmet, hekim ve tarih seçildikten sonra AJAX ile gelen uygun saatler.*
+*Randevu alma sihirbazı: hayvan, hizmet, hekim ve tarih seçildikten sonra AJAX ile gelen boş saatler; dolu saatler soluk ve üstü çizili görünür.*
 
 ![Çakışma uyarısı](docs/03-cakisma-uyarisi.png)
-*Dolu bir saat seçildiğinde gösterilen çakışma nedeni ve en yakın boş saat.*
+*Dolu (üstü çizili) bir saate tıklandığında sihirbazın içinde çıkan uyarı: hekimin meşgul olduğu aralık ve en yakın boş saat. Hizmet süresi hesaba katılır (10:00'daki 60 dakikalık randevu 10:00-10:45 arası 15 dakikalık saatleri doldurur). Mesaj, randevu kaydedilirken çalışan sunucu kontrolünün (`UygunlukService.KontrolEtAsync`) aynısından gelir; başka kullanıcının hayvanı veya kişisel bilgisi gösterilmez. Form iki sekmede aynı anda gönderilirse de aynı uyarı çıkar.*
 
 ![Veteriner paneli](docs/04-veteriner-paneli.png)
 *Veterinerin kendisine alınan randevuları onayladığı / gerekçeyle reddettiği ekran.*
@@ -309,8 +345,9 @@ silinince aşı kayıtları da silinir (`Cascade`). `Randevu (VeterinererId, Bas
 ![Admin dashboard](docs/05-admin-paneli.png)
 *Admin dashboard: özet sayılar, bugünün randevuları ve hizmet bazında ciro grafiği.*
 
-![Swagger](docs/06-swagger.png)
-*Swagger arayüzünde bir API isteği ve cevabı.*
+![Swagger: giriş isteği](docs/06-swagger.png)
+![Swagger: randevu oluşturma (201)](docs/06-02swagger.png)
+*Swagger arayüzünde iki istek: `POST /api/hesap/giris` ile oturum açma (200) ve ardından `POST /api/randevular` ile randevu oluşturma (201 Created, randevu "Bekliyor" durumunda).*
 
 MCP Inspector görüntüsü [MCP Sunucusu](#9-mcp-sunucusu) bölümündedir.
 
@@ -328,7 +365,7 @@ tarafından otomatik 400 olarak döner. Kimlik doğrulama site çereziyle yapıl
 | GET | `/api/hizmetler/{id}` | Herkes | Tek hizmet (pasifse 404) | 200, 404 |
 | GET | `/api/veterinerler?uzmanlik=&hizmetId=&klinikId=` | Herkes | Hekimler; **LINQ filtreleme** (uzmanlık, hizmet, klinik) | 200 |
 | GET | `/api/veterinerler/{id}` | Herkes | Tek hekim | 200, 404 |
-| GET | `/api/uygunluk?hizmetId=&tarih=&veterinerId=&evcilHayvanId=` (eşdeğeri: `/api/veterinerler/uygun`) | Herkes | O gün o hizmet için boş saati olan hekimler ve saatleri; **LINQ ile** müsaitlik ve çakışan randevu sorgusu | 200, 400, 404 |
+| GET | `/api/uygunluk?hizmetId=&tarih=&veterinerId=&evcilHayvanId=&doluSaatler=` (eşdeğeri: `/api/veterinerler/uygun`) | Herkes | O gün o hizmet için boş saati olan hekimler ve saatleri; **LINQ ile** müsaitlik ve çakışan randevu sorgusu. İsteğe bağlı `doluSaatler=true` verilirse her hekime `doluSaatler: [{ saat, mesaj }]` eklenir (randevu sihirbazı kullanır); verilmezse cevap eskisiyle aynıdır | 200, 400, 404 |
 | GET | `/api/evcilhayvanlar` | Uye | Kendi hayvanları | 200, 401, 403 |
 | GET | `/api/evcilhayvanlar/{id}/asilar` | Sahibi, hayvanın hekimi, Admin | Aşı geçmişi ve yaklaşan / gecikmiş aşılar (**LINQ** ile sıralama ve filtreleme) | 200, 401, 404 |
 | GET | `/api/randevular?durum=&baslangic=&bitis=` | Giriş yapmış | Görebildiği randevular; **LINQ filtreleme** (durum, tarih aralığı) | 200, 401 |
@@ -337,7 +374,7 @@ tarafından otomatik 400 olarak döner. Kimlik doğrulama site çereziyle yapıl
 | PUT | `/api/randevular/{id}/durum` | Onay / red / tamamlama: hekimi veya Admin; iptal: sahibi veya Admin | Durum değiştirir | 204, 400, 401, 404 |
 | DELETE | `/api/randevular/{id}` | Admin | Randevuyu siler | 204, 401, 403, 404 |
 | GET | `/api/raporlar/hizmet-ozet?baslangic=&bitis=` | Admin | Hizmet bazında randevu sayısı ve ciro (**LINQ** `GroupBy`, `Count`, `Sum`) | 200, 400, 401, 403 |
-| POST | `/api/hesap/giris` | Herkes | E-posta + şifre ile çerez alır | 200, 400, 401 |
+| POST | `/api/hesap/giris` | Herkes | E-posta + şifre ile çerez alır (5 hatalı denemede hesap 5 dk kilitlenir) | 200, 400, 401, 429 |
 | GET | `/api/hesap/ben` | Giriş yapmış | Kullanıcı ve rolleri | 200, 401 |
 | POST | `/api/hesap/cikis` | Giriş yapmış | Oturumu kapatır | 204 |
 
@@ -531,14 +568,14 @@ Claude Desktop (`claude_desktop_config.json`) — `mcp-remote` köprüsüyle:
 WebProgramlama-VetKlinik/
 ├─ VetKlinik.sln
 ├─ global.json
-├─ docs/                        Ekran görüntüleri, sunum notları
+├─ docs/                        Ekran görüntüleri
 ├─ VetKlinik/                   Web uygulaması
 │  ├─ Areas/Admin/              Admin paneli (Controllers + Views)
 │  ├─ Controllers/              MVC controller'ları (Account, EvcilHayvan, Randevu, VeterinerPanel, Profil...)
 │  │  └─ Api/                   REST API controller'ları
 │  ├─ Data/                     AppDbContext, AppUser, SeedData
 │  ├─ Dtos/                     API ve MCP'nin döndürdüğü DTO'lar, Entity→DTO dönüşümleri
-│  ├─ Infrastructure/           Ondalık sayı model binder'ı
+│  ├─ Infrastructure/           Ondalık sayı model binder'ı, Türkçe Identity hata mesajları
 │  ├─ Mcp/                      MCP araçları ve McpToken kimlik doğrulaması
 │  ├─ Migrations/               EF Core migration'ları
 │  ├─ Models/
@@ -571,7 +608,7 @@ Kök klasörde (`VetKlinik.sln`'nin bulunduğu yer):
 dotnet test
 ```
 
-`VetKlinik.Tests` projesi 44 xUnit testi içerir. Her test, SQLite in-memory veritabanıyla ve sabit bir "şimdi"
+`VetKlinik.Tests` projesi 70 xUnit testi içerir. Her test, SQLite in-memory veritabanıyla ve sabit bir "şimdi"
 zamanıyla (`TimeProvider`) çalışır; sonuçlar çalıştırılan güne göre değişmez.
 
 | Dosya | Kapsam |
@@ -579,3 +616,8 @@ zamanıyla (`TimeProvider`) çalışır; sonuçlar çalıştırılan güne göre
 | `UygunlukServiceTests.cs` | Çakışma formülü, hizmet süresi, uç uca randevular, müsaitlik / klinik saatleri, kapalı gün, geçmiş zaman, uygun saat listesi |
 | `RandevuServiceTests.cs` | Ücretin kopyalanması, sahiplik, çift rezervasyon, durum geçişleri, başka hekimin onaylayamaması, red nedeni, muayene notu |
 | `McpTests.cs` | Anahtarın hash'lenmesi ve iptali, araçların yalnızca kullanıcının verisini görmesi, randevu oluşturma ve çakışmada alternatif öneri |
+| `VeterinerMusaitlikServiceTests.cs` | Müsaitlik düzenleme (okunduktan sonra güncelleme), düzenlemede aynı gün kontrolü, bitiş > başlangıç |
+| `KlinikCalismaSaatiServiceTests.cs` | Kapanış > açılış, aynı gün kontrolü (ekleme ve düzenleme), başka kliniğin kaydına erişilememesi |
+| `SilmeVeIsimKurallariTests.cs` | Aynı sahipte aynı isimli hayvan, hekimi olan kliniğin ve randevusu olan hizmet / hayvanın silinmemesi |
+| `DoluSaatlerTests.cs` | Sihirbazdaki dolu saatler (hizmet süresi dahil), uyarı mesajının sunucudaki kontrolle aynı olması ve başka kullanıcının bilgisini sızdırmaması |
+| `BugunTests.cs` | Bugün için geçmiş saatlerin boş/dolu listelerinde ve MCP'de çıkmaması (UTC+3 sabit saatle), panelde iptal/reddedilen randevuların gizlenmesi |

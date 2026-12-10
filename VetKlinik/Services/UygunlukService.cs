@@ -111,7 +111,7 @@ public class UygunlukService : IUygunlukService
         return ServiceResult.Ok();
     }
 
-    public async Task<List<HekimUygunlugu>> UygunHekimlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? evcilHayvanId = null, int? haricRandevuId = null)
+    public async Task<List<HekimUygunlugu>> UygunHekimlerAsync(int hizmetId, DateOnly tarih, int? veterinerId = null, int? evcilHayvanId = null, int? haricRandevuId = null, bool doluDahil = false)
     {
         // Hizmeti veren hekimler (LINQ ile filtre); her biri için aynı saat hesabı yapılır
         var hekimler = await _context.Veterinerler
@@ -124,25 +124,52 @@ public class UygunlukService : IUygunlukService
         foreach (var hekim in hekimler)
         {
             var saatler = await UygunSaatlerAsync(hekim.Id, hizmetId, tarih, evcilHayvanId, haricRandevuId);
-            if (saatler.Count > 0) sonuc.Add(new HekimUygunlugu(hekim.Id, hekim.TamAd, saatler));
+            // doluDahil: randevu sihirbazı dolu saatleri de (nedeniyle birlikte) gösterir
+            var dolu = doluDahil ? await DoluSaatlerAsync(hekim.Id, hizmetId, tarih, evcilHayvanId, haricRandevuId) : null;
+            if (saatler.Count > 0 || dolu?.Count > 0) sonuc.Add(new HekimUygunlugu(hekim.Id, hekim.TamAd, saatler, dolu));
         }
         return sonuc;
     }
 
     public async Task<List<TimeOnly>> UygunSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId = null, int? haricRandevuId = null)
     {
+        var tarama = await SaatleriTaraAsync(veterinerId, hizmetId, tarih, evcilHayvanId, haricRandevuId);
+        return tarama.Where(s => !s.Value).Select(s => s.Key).ToList();
+    }
+
+    public async Task<List<DoluSaat>> DoluSaatlerAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId = null, int? haricRandevuId = null)
+    {
+        var tarama = await SaatleriTaraAsync(veterinerId, hizmetId, tarih, evcilHayvanId, haricRandevuId);
+
+        var sonuc = new List<DoluSaat>();
+        foreach (var saat in tarama.Where(s => s.Value).Select(s => s.Key))
+        {
+            // Mesaj ayrıca yazılmaz: randevu kaydedilirken çalışan kontrolün aynısından gelir
+            var kontrol = await KontrolEtAsync(veterinerId, hizmetId, evcilHayvanId ?? 0, tarih.ToDateTime(saat), haricRandevuId);
+            if (!kontrol.Basarili) sonuc.Add(new DoluSaat(saat, kontrol.Hata!));
+        }
+        return sonuc;
+    }
+
+    // Hekimin o günkü müsaitliği (klinik saatleriyle kesişimi) 15 dakikalık adımlarla taranır.
+    // Sonuç: başlangıç saati → dolu mu (hekimin ya da hayvanın randevusuyla çakışıyor mu).
+    // Geçmiş saatler ve hizmet süresi aralığın sonunu aşan saatler hiç listelenmez.
+    private async Task<SortedDictionary<TimeOnly, bool>> SaatleriTaraAsync(int veterinerId, int hizmetId, DateOnly tarih, int? evcilHayvanId, int? haricRandevuId)
+    {
+        var sonuc = new SortedDictionary<TimeOnly, bool>();
+
         var hizmet = await _context.Hizmetler.FirstOrDefaultAsync(h => h.Id == hizmetId && h.Aktif);
         var veteriner = await _context.Veterinerler.FirstOrDefaultAsync(v => v.Id == veterinerId);
-        if (hizmet == null || veteriner == null) return [];
+        if (hizmet == null || veteriner == null) return sonuc;
 
         var hizmetiVeriyor = await _context.VeterinerHizmetler
             .AnyAsync(vh => vh.VeterinererId == veterinerId && vh.HizmetId == hizmetId);
-        if (!hizmetiVeriyor) return [];
+        if (!hizmetiVeriyor) return sonuc;
 
         var gun = tarih.DayOfWeek;
         var klinikSaati = await _context.KlinikCalismaSaatleri
             .FirstOrDefaultAsync(c => c.KlinikId == veteriner.KlinikId && c.Gun == gun);
-        if (klinikSaati == null || klinikSaati.Kapali) return [];
+        if (klinikSaati == null || klinikSaati.Kapali) return sonuc;
 
         var araliklar = await _context.VeterinerMusaitliklar
             .Where(m => m.VeterinererId == veterinerId && m.Gun == gun)
@@ -158,7 +185,6 @@ public class UygunlukService : IUygunlukService
             .ToListAsync();
 
         var simdi = Simdi;
-        var sonuc = new SortedSet<TimeOnly>();
         foreach (var aralik in araliklar)
         {
             // Hekimin çalıştığı aralık ile kliniğin açık olduğu aralığın kesişimi taranır
@@ -171,13 +197,13 @@ public class UygunlukService : IUygunlukService
                 var slotBit = slotBas.AddMinutes(hizmet.SureDakika);
 
                 if (slotBas <= simdi) continue; // geçmiş saat
-                if (dolu.Any(d => Cakisiyor(slotBas, slotBit, d.BaslangicZamani, d.BitisZamani))) continue;
 
-                sonuc.Add(TimeOnly.FromDateTime(slotBas));
+                // Hizmet süresi dahil edilerek çakışma kontrolü
+                sonuc[TimeOnly.FromDateTime(slotBas)] = dolu.Any(d => Cakisiyor(slotBas, slotBit, d.BaslangicZamani, d.BitisZamani));
             }
         }
 
-        return sonuc.ToList();
+        return sonuc;
     }
 
     // Çakışma mesajındaki öneri: istenen saatten sonraki ilk boş saat, yoksa önceki en yakın boş saat

@@ -8,35 +8,35 @@
 
     <div class="row">
         <div class="col-md-3 mb-3">
-            <div class="card text-white bg-primary">
+            <div class="card h-100">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-people"></i> Toplam Üye</h5>
-                    <p class="card-text display-4">@ViewBag.ToplamUye</p>
+                    <h5 class="card-title h6 text-muted">Toplam Üye</h5>
+                    <p class="card-text fs-2 fw-semibold mb-1">@ViewBag.ToplamUye</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card text-white bg-success">
+            <div class="card h-100">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-balloon-heart"></i> Toplam Evcil Hayvan</h5>
-                    <p class="card-text display-4">@ViewBag.ToplamHayvan</p>
+                    <h5 class="card-title h6 text-muted">Toplam Evcil Hayvan</h5>
+                    <p class="card-text fs-2 fw-semibold mb-1">@ViewBag.ToplamHayvan</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card text-white bg-info">
+            <div class="card h-100">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-calendar3"></i> Toplam Randevu</h5>
-                    <p class="card-text display-4">@ViewBag.ToplamRandevu</p>
+                    <h5 class="card-title h6 text-muted">Toplam Randevu</h5>
+                    <p class="card-text fs-2 fw-semibold mb-1">@ViewBag.ToplamRandevu</p>
                 </div>
             </div>
         </div>
         <div class="col-md-3 mb-3">
-            <div class="card text-white bg-warning">
+            <div class="card h-100">
                 <div class="card-body">
-                    <h5 class="card-title"><i class="bi bi-hourglass-split"></i> Bekleyen Randevu</h5>
-                    <p class="card-text display-4">@ViewBag.BekleyenRandevu</p>
-                    <a href="@Url.Action("Index", "Randevu", new { durum = "Bekliyor" })" class="text-dark small">Bekleyenleri gör</a>
+                    <h5 class="card-title h6 text-muted">Bekleyen Randevu</h5>
+                    <p class="card-text fs-2 fw-semibold mb-1">@ViewBag.BekleyenRandevu</p>
+                    <a href="@Url.Action("Index", "Randevu", new { durum = "Bekliyor" })" class="small">Bekleyenleri gör</a>
                 </div>
             </div>
         </div>
@@ -56,17 +56,17 @@
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="@Url.Action("Index", "Hizmet")" class="btn btn-outline-success w-100">
+                            <a href="@Url.Action("Index", "Hizmet")" class="btn btn-outline-secondary w-100">
                                 Hizmet Yönetimi
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="@Url.Action("Index", "UzmanlikAlani")" class="btn btn-outline-info w-100">
+                            <a href="@Url.Action("Index", "UzmanlikAlani")" class="btn btn-outline-secondary w-100">
                                 Uzmanlık Yönetimi
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="@Url.Action("Index", "Veteriner")" class="btn btn-outline-warning w-100">
+                            <a href="@Url.Action("Index", "Veteriner")" class="btn btn-outline-secondary w-100">
                                 Veteriner Yönetimi
                             </a>
                         </div>
@@ -76,12 +76,12 @@
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="@Url.Action("Index", "Randevu")" class="btn btn-outline-dark w-100">
+                            <a href="@Url.Action("Index", "Randevu")" class="btn btn-outline-secondary w-100">
                                 Randevular
                             </a>
                         </div>
                         <div class="col-md-3 mb-3">
-                            <a href="@Url.Action("Index", "AsiKaydi")" class="btn btn-outline-danger w-100">
+                            <a href="@Url.Action("Index", "AsiKaydi")" class="btn btn-outline-secondary w-100">
                                 Aşı Kayıtları
                             </a>
                         </div>
@@ -127,7 +127,7 @@
                                         <td>@r.Hizmet.Ad</td>
                                         <td>@r.Veteriner.TamAd</td>
                                         <td><partial name="_RandevuDurumRozeti" model="r.Durum" /></td>
-                                        <td><a href="@Url.Action("Detay", "Randevu", new { id = r.Id })" class="btn btn-sm btn-outline-info">Detay</a></td>
+                                        <td><a href="@Url.Action("Detay", "Randevu", new { id = r.Id })" class="btn btn-sm btn-outline-secondary">Detay</a></td>
                                     </tr>
                                 }
                             </tbody>

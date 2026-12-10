@@ -15,7 +15,7 @@
     @if (RandevuDurumMakinesi.GecisGecerliMi(Model.Durum, RandevuDurumu.Onaylandi))
     {
         <form asp-action="Onayla" asp-route-id="@Model.Id" method="post">
-            <button type="submit" class="btn btn-success">Onayla</button>
+            <button type="submit" class="btn btn-primary">Onayla</button>
         </form>
     }
     @if (RandevuDurumMakinesi.GecisGecerliMi(Model.Durum, RandevuDurumu.Tamamlandi))

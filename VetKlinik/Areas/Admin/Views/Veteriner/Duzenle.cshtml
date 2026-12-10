@@ -54,7 +54,7 @@
 
                 <div class="mb-3">
                     <label asp-for="Telefon" class="form-label"></label>
-                    <input asp-for="Telefon" class="form-control" />
+                    <input asp-for="Telefon" class="form-control" type="tel" data-maske="cep" inputmode="numeric" maxlength="14" placeholder="05XX XXX XX XX" />
                     <span asp-validation-for="Telefon" class="text-danger"></span>
                 </div>
 

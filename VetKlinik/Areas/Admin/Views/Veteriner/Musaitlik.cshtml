@@ -27,7 +27,7 @@
                     <td>@musaitlik.BaslangicSaati.ToString("HH:mm")</td>
                     <td>@musaitlik.BitisSaati.ToString("HH:mm")</td>
                     <td>
-                        <a href="@Url.Action("MusaitlikDuzenle", new { musaitlik.Id, veterinerId = ViewBag.Veteriner.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("MusaitlikDuzenle", new { musaitlik.Id, veterinerId = ViewBag.Veteriner.Id })" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <a href="@Url.Action("MusaitlikSil", new { musaitlik.Id, veterinerId = ViewBag.Veteriner.Id })" class="btn btn-sm btn-danger">Sil</a>
                     </td>
                 </tr>

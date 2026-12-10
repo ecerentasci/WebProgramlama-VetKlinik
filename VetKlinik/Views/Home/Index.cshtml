@@ -1,92 +1,113 @@
 @{
     ViewData["Title"] = "Ana Sayfa";
+    var klinik = ViewBag.Klinik as Klinik;
     var hizmetler = (List<Hizmet>)ViewBag.Hizmetler;
     var veterinerler = (List<Veteriner>)ViewBag.Veterinerler;
+    var gunAdlari = new Dictionary<DayOfWeek, string>
+    {
+        [DayOfWeek.Monday] = "Pazartesi", [DayOfWeek.Tuesday] = "Salı", [DayOfWeek.Wednesday] = "Çarşamba",
+        [DayOfWeek.Thursday] = "Perşembe", [DayOfWeek.Friday] = "Cuma", [DayOfWeek.Saturday] = "Cumartesi",
+        [DayOfWeek.Sunday] = "Pazar"
+    };
 }
 
-<section class="hero p-4 p-md-5 mb-5">
-    <div class="row align-items-center">
-        <div class="col-lg-8">
-            <h1 class="display-5 fw-bold text-primary"><i class="bi bi-heart-pulse-fill"></i> Veteriner Kliniği</h1>
-            <p class="lead text-muted">Evcil hayvanlarınızın sağlığı bizim önceliğimiz.</p>
-            <p>Uygun saati görün, randevunuzu birkaç adımda alın; aşı takvimini ve muayene geçmişini tek yerden takip edin.</p>
-            <a class="btn btn-primary btn-lg me-2" asp-controller="Randevu" asp-action="Al"><i class="bi bi-calendar-plus"></i> Randevu Al</a>
-            <a class="btn btn-outline-primary btn-lg" asp-action="Hizmetler"><i class="bi bi-clipboard2-pulse"></i> Hizmetlerimiz</a>
-        </div>
-        <div class="col-lg-4 d-none d-lg-block text-center">
-            <i class="bi bi-heart-pulse text-primary" style="font-size: 9rem; opacity: .25;"></i>
-        </div>
-    </div>
+<section class="py-4 mb-4 border-bottom">
+    <h1 class="h2">@(klinik?.Ad ?? "Veteriner Kliniği")</h1>
+    <p class="text-muted">Muayene, aşı ve küçük cerrahi işlemler için randevuyla hizmet veriyoruz.</p>
+    <a class="btn btn-primary" asp-controller="Randevu" asp-action="Al">Randevu Al</a>
 </section>
 
-<section class="row text-center mb-5">
-    <div class="col-md-4 mb-3">
-        <div class="ikon-daire mb-2"><i class="bi bi-calendar2-check"></i></div>
-        <h5>Online Randevu</h5>
-        <p class="text-muted small">Hekimin boş saatleri anında listelenir; çakışan saat seçilemez.</p>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="ikon-daire mb-2"><i class="bi bi-shield-plus"></i></div>
-        <h5>Aşı Takibi</h5>
-        <p class="text-muted small">Yaklaşan ve geciken aşılar hayvanınızın sayfasında renkli uyarılarla görünür.</p>
-    </div>
-    <div class="col-md-4 mb-3">
-        <div class="ikon-daire mb-2"><i class="bi bi-journal-medical"></i></div>
-        <h5>Muayene Geçmişi</h5>
-        <p class="text-muted small">Teşhis, tedavi ve reçete notları her muayeneden sonra kaydedilir.</p>
-    </div>
-</section>
-
-<section class="mb-5">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h3 mb-0">Hizmetlerimiz</h2>
-        <a asp-action="Hizmetler" class="small">Tümünü gör</a>
-    </div>
-    <div class="row">
-        @foreach (var h in hizmetler)
-        {
-            <div class="col-sm-6 col-lg-4 mb-3">
-                <div class="card h-100 kart-hover">
-                    <div class="card-body">
-                        <h5 class="card-title"><i class="bi bi-clipboard2-pulse text-primary"></i> @h.Ad</h5>
-                        <p class="card-text text-muted small">@h.Aciklama</p>
-                    </div>
-                    <div class="card-footer bg-transparent d-flex justify-content-between small">
-                        <span><i class="bi bi-clock"></i> @h.SureDakika dk</span>
-                        <span class="fw-bold">@h.Ucret.ToString("0.##") ₺</span>
-                    </div>
-                </div>
+<div class="row">
+    <div class="col-lg-7 mb-4">
+        <section class="mb-5">
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <h2 class="h4 mb-0">Hizmetler</h2>
+                <a asp-action="Hizmetler" class="small">Ayrıntılar</a>
             </div>
-        }
-        @if (!hizmetler.Any()) { <p class="text-muted">Henüz hizmet eklenmemiş.</p> }
-    </div>
-</section>
+            @if (hizmetler.Any())
+            {
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Hizmet</th>
+                            <th class="text-end">Süre</th>
+                            <th class="text-end">Ücret</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var h in hizmetler)
+                        {
+                            <tr>
+                                <td>@h.Ad</td>
+                                <td class="text-end">@h.SureDakika dk</td>
+                                <td class="text-end">@h.Ucret.ToString("0.##") ₺</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            }
+            else
+            {
+                <p class="text-muted">Henüz hizmet eklenmemiş.</p>
+            }
+        </section>
 
-<section class="mb-4">
-    <div class="d-flex justify-content-between align-items-center mb-3">
-        <h2 class="h3 mb-0">Veteriner Hekimlerimiz</h2>
-        <a asp-action="Veterinerler" class="small">Tümünü gör</a>
-    </div>
-    <div class="row">
-        @foreach (var v in veterinerler)
-        {
-            <div class="col-sm-6 col-lg-4 mb-3">
-                <div class="card h-100 kart-hover">
-                    <div class="card-body">
-                        <div class="d-flex align-items-center mb-2">
-                            <div class="ikon-daire me-2"><i class="bi bi-person-badge"></i></div>
-                            <div>
-                                <h5 class="card-title mb-0">@v.TamAd</h5>
-                                <small class="text-muted">@v.Klinik.Ad</small>
+        <section>
+            <div class="d-flex justify-content-between align-items-baseline mb-2">
+                <h2 class="h4 mb-0">Veteriner Hekimler</h2>
+                <a asp-action="Veterinerler" class="small">Tümü</a>
+            </div>
+            <div class="row">
+                @foreach (var v in veterinerler)
+                {
+                    <div class="col-sm-6 mb-3">
+                        <div class="card h-100">
+                            <div class="card-body">
+                                <h3 class="h6 card-title mb-1">@v.TamAd</h3>
+                                <div class="mb-2">
+                                    @foreach (var u in v.Uzmanliklar) { <span class="badge text-secondary-emphasis bg-secondary-subtle border-secondary-subtle me-1">@u.UzmanlikAlani.Ad</span> }
+                                </div>
+                                <p class="small text-muted mb-0">@string.Join(", ", v.Hizmetler.Select(x => x.Hizmet.Ad))</p>
                             </div>
                         </div>
-                        <div>
-                            @foreach (var u in v.Uzmanliklar) { <span class="badge bg-info text-dark me-1">@u.UzmanlikAlani.Ad</span> }
-                        </div>
-                        <p class="small text-muted mt-2 mb-0">@string.Join(", ", v.Hizmetler.Select(x => x.Hizmet.Ad))</p>
                     </div>
-                </div>
+                }
             </div>
+        </section>
+    </div>
+
+    <div class="col-lg-5 mb-4">
+        @if (klinik != null)
+        {
+            <section class="card">
+                <div class="card-body">
+                    <h2 class="h5">İletişim</h2>
+                    <p class="mb-1">@klinik.Adres</p>
+                    <p class="mb-3">Tel: @klinik.Telefon</p>
+
+                    <h3 class="h6">Çalışma saatleri</h3>
+                    <table class="table table-sm mb-0">
+                        <tbody>
+                            @foreach (var saat in klinik.CalismaSaatleri.OrderBy(s => ((int)s.Gun + 6) % 7))
+                            {
+                                <tr>
+                                    <td>@gunAdlari[saat.Gun]</td>
+                                    <td class="text-end">
+                                        @if (saat.Kapali)
+                                        {
+                                            <span class="text-muted">Kapalı</span>
+                                        }
+                                        else
+                                        {
+                                            @($"{saat.AciliseSaati:HH\\:mm} – {saat.KapanisSaati:HH\\:mm}")
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </section>
         }
     </div>
-</section>
+</div>

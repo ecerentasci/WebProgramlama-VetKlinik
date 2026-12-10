@@ -67,6 +67,8 @@ public class VeterinerController : Controller
 
         if (ModelState.IsValid && !string.IsNullOrEmpty(Email) && !string.IsNullOrEmpty(Sifre))
         {
+            veteriner.Telefon = TelefonBicimi.Bicimle(veteriner.Telefon);
+
             // Kullanıcı hesabı oluştur
             var user = new AppUser
             {
@@ -154,6 +156,7 @@ public class VeterinerController : Controller
 
         if (ModelState.IsValid)
         {
+            veteriner.Telefon = TelefonBicimi.Bicimle(veteriner.Telefon);
             await _veterinerService.UpdateAsync(veteriner);
 
             // Uzmanlıkları güncelle
@@ -219,6 +222,7 @@ public class VeterinerController : Controller
         {
             ModelState.AddModelError("", "Bu hekimin randevuları var. Silme yapılamadı.");
             var veteriner = await _veterinerService.GetByIdAsync(id);
+            if (veteriner == null) return NotFound(); // kayıt hiç yoksa
             return View(veteriner);
         }
         TempData["Basari"] = "Veteriner silindi.";
@@ -254,15 +258,19 @@ public class VeterinerController : Controller
 
         musaitlik.VeterinererId = veterinerId;
 
-        try
+        // Önce form doğrulaması (DataAnnotations); geçerse servis kuralları (saat sırası, aynı gün tekrar) uygulanır
+        if (ModelState.IsValid)
         {
-            await _musaitlikService.CreateAsync(musaitlik);
-            TempData["Basari"] = "Müsaitlik eklendi.";
-            return RedirectToAction(nameof(Musaitlik), new { veterinerId });
-        }
-        catch (ArgumentException ex)
-        {
-            ModelState.AddModelError("", ex.Message);
+            try
+            {
+                await _musaitlikService.CreateAsync(musaitlik);
+                TempData["Basari"] = "Müsaitlik eklendi.";
+                return RedirectToAction(nameof(Musaitlik), new { veterinerId });
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+            }
         }
 
         ViewBag.Veteriner = veteriner;
@@ -291,15 +299,18 @@ public class VeterinerController : Controller
         musaitlik.Id = id;
         musaitlik.VeterinererId = veterinerId;
 
-        try
+        if (ModelState.IsValid)
         {
-            await _musaitlikService.UpdateAsync(musaitlik);
-            TempData["Basari"] = "Müsaitlik güncellendi.";
-            return RedirectToAction(nameof(Musaitlik), new { veterinerId });
-        }
-        catch (ArgumentException ex)
-        {
-            ModelState.AddModelError("", ex.Message);
+            try
+            {
+                await _musaitlikService.UpdateAsync(musaitlik);
+                TempData["Basari"] = "Müsaitlik güncellendi.";
+                return RedirectToAction(nameof(Musaitlik), new { veterinerId });
+            }
+            catch (ArgumentException ex)
+            {
+                ModelState.AddModelError("", ex.Message);
+            }
         }
 
         var veteriner = await _veterinerService.GetByIdAsync(veterinerId);

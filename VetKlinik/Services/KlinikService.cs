@@ -48,9 +48,10 @@ public class KlinikService : IKlinikService
         var klinik = await _context.Klinikler.FindAsync(id);
         if (klinik == null) return false;
 
-        // Kliniğe bağlı hizmetler varsa silme
-        var hizmetSayisi = await _context.Hizmetler.CountAsync(h => h.KlinikId == id);
-        if (hizmetSayisi > 0) return false;
+        // Kliniğe bağlı hizmet veya veteriner varsa silme (veteriner ilişkisi Restrict: silinse 500 verirdi)
+        var bagliKayitVar = await _context.Hizmetler.AnyAsync(h => h.KlinikId == id)
+            || await _context.Veterinerler.AnyAsync(v => v.KlinikId == id);
+        if (bagliKayitVar) return false;
 
         _context.Klinikler.Remove(klinik);
         await _context.SaveChangesAsync();

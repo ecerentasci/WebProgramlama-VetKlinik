@@ -27,14 +27,17 @@ public class HesapController : ApiTemelController
     [ProducesResponseType(StatusCodes.Status200OK)]
     [ProducesResponseType(StatusCodes.Status400BadRequest)]
     [ProducesResponseType(StatusCodes.Status401Unauthorized)]
+    [ProducesResponseType(StatusCodes.Status429TooManyRequests)]
     public async Task<ActionResult<KullaniciDto>> Giris(GirisDto dto)
     {
         var kullanici = await _userManager.FindByEmailAsync(dto.Email);
         if (kullanici == null)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "E-posta veya şifre hatalı.");
 
-        // Sitedeki giriş formuyla aynı ayarlar
-        var sonuc = await _signInManager.PasswordSignInAsync(kullanici, dto.Sifre, isPersistent: false, lockoutOnFailure: false);
+        // Sitedeki giriş formuyla aynı ayarlar (hatalı denemeler sayılır, sınırda hesap kilitlenir)
+        var sonuc = await _signInManager.PasswordSignInAsync(kullanici, dto.Sifre, isPersistent: false, lockoutOnFailure: true);
+        if (sonuc.IsLockedOut)
+            return Problem(statusCode: StatusCodes.Status429TooManyRequests, title: "Çok fazla hatalı deneme yapıldı. Lütfen birkaç dakika sonra tekrar deneyin.");
         if (!sonuc.Succeeded)
             return Problem(statusCode: StatusCodes.Status401Unauthorized, title: "E-posta veya şifre hatalı.");
 

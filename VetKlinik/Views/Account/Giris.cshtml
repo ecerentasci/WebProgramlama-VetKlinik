@@ -7,7 +7,7 @@
 <div class="container mt-5 mb-5">
     <div class="row justify-content-center">
         <div class="col-md-5">
-            <div class="card shadow">
+            <div class="card">
                 <div class="card-body p-5">
                     <h2 class="card-title text-center mb-4">Giriş Yap</h2>
 
@@ -16,7 +16,7 @@
 
                         <div class="mb-3">
                             <label asp-for="Email" class="form-label"></label>
-                            <input asp-for="Email" class="form-control" placeholder="E-posta adresiniz" />
+                            <input asp-for="Email" class="form-control" data-eposta placeholder="E-posta adresiniz" />
                             <span asp-validation-for="Email" class="text-danger"></span>
                         </div>
 

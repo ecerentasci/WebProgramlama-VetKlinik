@@ -41,9 +41,11 @@
     </div>
 
     <div class="mb-3">
-        <label class="form-label fw-bold">5. Uygun saatler</label>
+        <label class="form-label fw-bold">5. Saat</label>
         <div id="saatBilgi" class="form-text mb-2">Saatleri görmek için hizmet, veteriner ve tarih seçin.</div>
         <div id="saatler"></div>
+        @* Dolu bir saate tıklanınca nedeni burada gösterilir (mesaj sunucudaki çakışma kontrolünden gelir) *@
+        <div id="saatUyari" class="alert alert-warning d-none mt-2 mb-0" role="alert"></div>
         <input type="hidden" asp-for="Saat" />
         <span asp-validation-for="Saat" class="text-danger"></span>
     </div>

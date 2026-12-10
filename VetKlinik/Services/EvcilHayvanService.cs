@@ -74,6 +74,16 @@ public class EvcilHayvanService : IEvcilHayvanService
         return await DetayliSorgu().FirstOrDefaultAsync(h => h.Id == id);
     }
 
+    public async Task<bool> AyniIsimVarMiAsync(string sahipId, string ad, int haricId = 0)
+    {
+        if (string.IsNullOrWhiteSpace(ad)) return false; // boş ad zaten [Required] ile reddedilir
+
+        // NOCASE: "pamuk" ile "Pamuk" aynı sayılır (SQLite yalnızca İngilizce harflerde büyük/küçük ayırmaz)
+        var temizAd = ad.Trim();
+        return await _context.EvcilHayvanlar.AnyAsync(h => h.SahipId == sahipId && h.Id != haricId
+            && EF.Functions.Collate(h.Ad, "NOCASE") == temizAd);
+    }
+
     public async Task CreateAsync(EvcilHayvan hayvan)
     {
         hayvan.OlusturulmaTarihi = DateTime.Now;

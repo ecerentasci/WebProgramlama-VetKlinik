@@ -27,7 +27,7 @@
         }
         else
         {
-            <div class="bg-light border rounded d-flex align-items-center justify-content-center text-muted" style="height: 220px;">Fotoğraf yok</div>
+            <div class="bg-body-tertiary border rounded d-flex align-items-center justify-content-center text-muted" style="height: 220px;">Fotoğraf yok</div>
         }
     </div>
     <div class="col-md-8">
@@ -88,7 +88,7 @@
                     <td class="text-nowrap">
                         @if (!veterinerPaneli)
                         {
-                        <a asp-area="@alan" asp-controller="AsiKaydi" asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-warning">Düzenle</a>
+                        <a asp-area="@alan" asp-controller="AsiKaydi" asp-action="Duzenle" asp-route-id="@a.Id" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <a asp-area="@alan" asp-controller="AsiKaydi" asp-action="Sil" asp-route-id="@a.Id" class="btn btn-sm btn-outline-danger">Sil</a>
                         }
                     </td>

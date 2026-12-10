@@ -135,6 +135,8 @@ public class RandevuService : IRandevuService
         var yarin = bugun.AddDays(1);
         return await DetayliSorgu()
             .Where(r => r.BaslangicZamani >= bugun && r.BaslangicZamani < yarin)
+            // iptal edilen ve reddedilen randevular bugünün listesinde gösterilmez
+            .Where(r => r.Durum != RandevuDurumu.IptalEdildi && r.Durum != RandevuDurumu.Reddedildi)
             .OrderBy(r => r.BaslangicZamani)
             .ToListAsync();
     }

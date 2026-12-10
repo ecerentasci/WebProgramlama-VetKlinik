@@ -30,7 +30,7 @@ public class ProfilController : Controller
     public async Task<IActionResult> Index()
     {
         var kullanici = await _userManager.GetUserAsync(User);
-        if (kullanici == null) return NotFound();
+        if (kullanici == null) return Challenge(); // çerez var ama kullanıcı veritabanında yok
 
         await AnahtarlariHazirla();
         return View(new ProfilViewModel { Email = kullanici.Email, Ad = kullanici.Ad ?? "", Soyad = kullanici.Soyad ?? "", Telefon = kullanici.Telefon });
@@ -41,13 +41,13 @@ public class ProfilController : Controller
     public async Task<IActionResult> Index(ProfilViewModel model)
     {
         var kullanici = await _userManager.GetUserAsync(User);
-        if (kullanici == null) return NotFound();
+        if (kullanici == null) return Challenge(); // çerez var ama kullanıcı veritabanında yok
 
         if (ModelState.IsValid)
         {
             kullanici.Ad = model.Ad.Trim();
             kullanici.Soyad = model.Soyad.Trim();
-            kullanici.Telefon = model.Telefon?.Trim();
+            kullanici.Telefon = TelefonBicimi.Bicimle(model.Telefon);
             var sonuc = await _userManager.UpdateAsync(kullanici);
             if (sonuc.Succeeded)
             {

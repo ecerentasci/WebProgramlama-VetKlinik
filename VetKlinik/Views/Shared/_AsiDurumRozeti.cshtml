@@ -7,15 +7,15 @@
 @switch (durum)
 {
     case AsiDurumu.Gecikmis:
-        <span class="badge bg-danger">Gecikmiş</span>
+        <span class="badge text-danger-emphasis bg-danger-subtle border-danger-subtle">Gecikmiş</span>
         break;
     case AsiDurumu.Yaklasiyor:
-        <span class="badge bg-warning text-dark">Yaklaşıyor</span>
+        <span class="badge text-warning-emphasis bg-warning-subtle border-warning-subtle">Yaklaşıyor</span>
         break;
     case AsiDurumu.Planlandi:
-        <span class="badge bg-success">Planlandı</span>
+        <span class="badge text-success-emphasis bg-success-subtle border-success-subtle">Planlandı</span>
         break;
     default:
-        <span class="badge bg-secondary">Tek doz</span>
+        <span class="badge text-secondary-emphasis bg-secondary-subtle border-secondary-subtle">Tek doz</span>
         break;
 }

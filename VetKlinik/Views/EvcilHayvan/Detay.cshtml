@@ -9,7 +9,7 @@
     <h2 class="mb-0">@Model.Ad</h2>
     <div>
         <a asp-controller="Randevu" asp-action="Al" asp-route-hayvanId="@Model.Id" class="btn btn-primary">Randevu Al</a>
-        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+        <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
         <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
         <a asp-action="Index" class="btn btn-secondary">Hayvanlarım</a>
     </div>

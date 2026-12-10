@@ -18,7 +18,7 @@ public class ProfilViewModel
     [Display(Name = "Soyad")]
     public string Soyad { get; set; } = string.Empty;
 
-    [Phone(ErrorMessage = "Geçerli bir telefon numarası girin")]
+    [RegularExpression(@"^05\d{2} ?\d{3} ?\d{2} ?\d{2}$", ErrorMessage = "Telefon 05XX XXX XX XX biçiminde olmalıdır.")]
     [StringLength(15, ErrorMessage = "Telefon en fazla 15 karakter olabilir")]
     [Display(Name = "Telefon")]
     public string? Telefon { get; set; }

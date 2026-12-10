@@ -28,7 +28,7 @@
                                 <strong>Uzmanlık Alanları:</strong><br />
                                 @foreach (var uzmanlik in veteriner.Uzmanliklar)
                                 {
-                                    <span class="badge bg-info">@uzmanlik.UzmanlikAlani.Ad</span>
+                                    <span class="badge text-info-emphasis bg-info-subtle border-info-subtle">@uzmanlik.UzmanlikAlani.Ad</span>
                                 }
                             </p>
                         }
@@ -39,11 +39,11 @@
                                 <strong>Hizmetler:</strong><br />
                                 @foreach (var hizmet in veteriner.Hizmetler.Take(3))
                                 {
-                                    <span class="badge bg-success">@hizmet.Hizmet.Ad</span>
+                                    <span class="badge text-success-emphasis bg-success-subtle border-success-subtle">@hizmet.Hizmet.Ad</span>
                                 }
                                 @if (veteriner.Hizmetler.Count > 3)
                                 {
-                                    <span class="badge bg-secondary">+@(veteriner.Hizmetler.Count - 3)</span>
+                                    <span class="badge text-secondary-emphasis bg-secondary-subtle border-secondary-subtle">+@(veteriner.Hizmetler.Count - 3)</span>
                                 }
                             </p>
                         }

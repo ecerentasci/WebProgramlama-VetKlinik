@@ -21,7 +21,7 @@
                     }
                     else
                     {
-                        <div class="card-img-top bg-secondary text-white d-flex align-items-center justify-content-center" style="height: 250px;">
+                        <div class="card-img-top bg-body-tertiary text-body-secondary border-bottom d-flex align-items-center justify-content-center" style="height: 250px;">
                             <span>Fotoğraf yok</span>
                         </div>
                     }
@@ -41,8 +41,8 @@
                         </p>
                     </div>
                     <div class="card-footer">
-                        <a href="@Url.Action("Detay", new { hayvan.Id })" class="btn btn-sm btn-info">Detay</a>
-                        <a href="@Url.Action("Duzenle", new { hayvan.Id })" class="btn btn-sm btn-warning">Düzenle</a>
+                        <a href="@Url.Action("Detay", new { hayvan.Id })" class="btn btn-sm btn-outline-secondary">Detay</a>
+                        <a href="@Url.Action("Duzenle", new { hayvan.Id })" class="btn btn-sm btn-outline-secondary">Düzenle</a>
                         <a href="@Url.Action("Sil", new { hayvan.Id })" class="btn btn-sm btn-danger">Sil</a>
                     </div>
                 </div>

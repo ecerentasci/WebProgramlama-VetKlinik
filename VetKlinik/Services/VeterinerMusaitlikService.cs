@@ -23,7 +23,10 @@ public class VeterinerMusaitlikService : IVeterinerMusaitlikService
 
     public async Task<VeterinerMusaitlik?> GetByIdAsync(int id)
     {
+        // AsNoTracking: düzenlemede controller yeni bir nesneyle UpdateAsync çağırır;
+        // burada izlenen bir kopya kalırsa EF aynı Id için ikinci nesneyi kabul etmez.
         return await _context.VeterinerMusaitliklar
+            .AsNoTracking()
             .FirstOrDefaultAsync(m => m.Id == id);
     }
 
@@ -54,6 +57,14 @@ public class VeterinerMusaitlikService : IVeterinerMusaitlikService
         if (musaitlik.BitisSaati <= musaitlik.BaslangicSaati)
         {
             throw new ArgumentException("Bitiş saati başlangıç saatinden sonra olmalıdır.");
+        }
+
+        // Gün değiştirilirse, o gün için hekimin başka bir kaydı olmamalı (kendisi hariç)
+        var ayniGun = await _context.VeterinerMusaitliklar.AnyAsync(m => m.VeterinererId == musaitlik.VeterinererId
+            && m.Gun == musaitlik.Gun && m.Id != musaitlik.Id);
+        if (ayniGun)
+        {
+            throw new ArgumentException("Bu gün için zaten müsaitlik tanımlı.");
         }
 
         _context.VeterinerMusaitliklar.Update(musaitlik);

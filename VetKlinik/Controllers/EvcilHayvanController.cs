@@ -41,6 +41,8 @@ public class EvcilHayvanController : Controller
 
         var fotografHatasi = _fotografService.Dogrula(fotograf);
         if (fotografHatasi != null) ModelState.AddModelError("", fotografHatasi);
+        if (await _hayvanService.AyniIsimVarMiAsync(hayvan.SahipId, hayvan.Ad))
+            ModelState.AddModelError(nameof(hayvan.Ad), "Bu isimde bir hayvan zaten kayıtlı. Ayırt etmek için farklı bir ad girin.");
         if (!ModelState.IsValid) return View(hayvan);
 
         if (fotograf != null && fotograf.Length > 0)
@@ -77,6 +79,8 @@ public class EvcilHayvanController : Controller
 
         var fotografHatasi = _fotografService.Dogrula(fotograf);
         if (fotografHatasi != null) ModelState.AddModelError("", fotografHatasi);
+        if (await _hayvanService.AyniIsimVarMiAsync(userId, hayvan.Ad, id))
+            ModelState.AddModelError(nameof(hayvan.Ad), "Bu isimde bir hayvan zaten kayıtlı. Ayırt etmek için farklı bir ad girin.");
         if (!ModelState.IsValid) return View(hayvan);
 
         var eskiFotograf = mevcut.FotografYolu;

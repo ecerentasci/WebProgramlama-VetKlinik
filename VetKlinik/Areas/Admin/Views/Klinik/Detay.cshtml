@@ -6,9 +6,9 @@
 
 <div class="container-fluid mt-4">
     <div class="d-flex justify-content-between align-items-center mb-3">
-        <h1 class="mb-0">@Model.Ad <span class="badge @(Model.Aktif ? "bg-success" : "bg-secondary") fs-6 align-middle">@(Model.Aktif ? "Aktif" : "Pasif")</span></h1>
+        <h1 class="mb-0">@Model.Ad <span class="badge @(Model.Aktif ? "text-success-emphasis bg-success-subtle border-success-subtle" : "text-secondary-emphasis bg-secondary-subtle border-secondary-subtle") fs-6 align-middle">@(Model.Aktif ? "Aktif" : "Pasif")</span></h1>
         <div>
-            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-warning">Düzenle</a>
+            <a asp-action="Duzenle" asp-route-id="@Model.Id" class="btn btn-outline-secondary">Düzenle</a>
             <a asp-action="Sil" asp-route-id="@Model.Id" class="btn btn-outline-danger">Sil</a>
             <a asp-action="Index" class="btn btn-secondary">Listeye Dön</a>
         </div>

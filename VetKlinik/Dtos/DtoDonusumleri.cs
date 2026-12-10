@@ -18,7 +18,8 @@ public static class DtoDonusumleri
         v.Hizmetler.Select(h => new HizmetKisaDto(h.HizmetId, h.Hizmet.Ad)).OrderBy(h => h.Ad).ToList());
 
     public static UygunHekimDto ToDto(this HekimUygunlugu u) =>
-        new(u.VeterinerId, u.TamAd, u.Saatler.Select(s => s.ToString("HH:mm")).ToList());
+        new(u.VeterinerId, u.TamAd, u.Saatler.Select(s => s.ToString("HH:mm")).ToList(),
+            u.DoluSaatler?.Select(d => new DoluSaatDto(d.Saat.ToString("HH:mm"), d.Mesaj)).ToList());
 
     public static EvcilHayvanDto ToDto(this EvcilHayvan h) =>
         new(h.Id, h.Ad, h.Tur, h.Irk, h.DogumTarihi, h.Kilo, h.Cinsiyet.ToString());

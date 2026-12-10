@@ -3,11 +3,11 @@
 @{
     var renk = Model switch
     {
-        RandevuDurumu.Bekliyor => "bg-warning text-dark",
-        RandevuDurumu.Onaylandi => "bg-primary",
-        RandevuDurumu.Tamamlandi => "bg-success",
-        RandevuDurumu.Reddedildi => "bg-danger",
-        _ => "bg-secondary"
+        RandevuDurumu.Bekliyor => "text-warning-emphasis bg-warning-subtle border-warning-subtle",
+        RandevuDurumu.Onaylandi => "text-primary-emphasis bg-primary-subtle border-primary-subtle",
+        RandevuDurumu.Tamamlandi => "text-info-emphasis bg-info-subtle border-info-subtle",
+        RandevuDurumu.Reddedildi => "text-danger-emphasis bg-danger-subtle border-danger-subtle",
+        _ => "text-secondary-emphasis bg-secondary-subtle border-secondary-subtle"
     };
 }
 <span class="badge @renk">@RandevuDurumMakinesi.Ad(Model)</span>

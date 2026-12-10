@@ -6,7 +6,8 @@ namespace VetKlinik.Dtos;
 public class GirisDto
 {
     [Required(ErrorMessage = "E-posta zorunludur.")]
-    [EmailAddress(ErrorMessage = "Geçerli bir e-posta giriniz.")]
+    [RegularExpression(@"^[^@\s]+@[^@\s]+\.[A-Za-z]{2,}$", ErrorMessage = "Geçerli bir e-posta adresi girin (ör. ad@ornek.com).")]
+    [StringLength(100, ErrorMessage = "E-posta en fazla 100 karakter olabilir.")]
     public string Email { get; set; } = string.Empty;
 
     [Required(ErrorMessage = "Şifre zorunludur.")]
